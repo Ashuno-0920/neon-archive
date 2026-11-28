@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<title>NEON//ARCHIVE — Personal Terminal</title>
+<style>
+:root{--bg:#080b12;--panel:#0d1320;--line:#1b3444;--cyan:#53f3ff;--pink:#ff4fd8;--lime:#c5ff66;--muted:#8295a8;--white:#e8f7ff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 50% -15%,#142b3b 0%,var(--bg) 52%);color:var(--white);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:10;background:repeating-linear-gradient(to bottom,transparent 0 3px,rgba(0,0,0,.16) 4px);opacity:.28}
+a{color:var(--cyan)}
+.wrap{width:min(920px,calc(100% - 28px));margin:auto;padding:28px 0 44px}
+.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px;color:var(--muted);font-size:11px;letter-spacing:.12em}
+.status{color:var(--lime)}
+.hero{padding:38px 0 28px;text-align:center}
+.kicker{font-size:11px;color:var(--lime);letter-spacing:.25em}
+h1{font-size:clamp(35px,9vw,72px);line-height:1;margin:16px 0 12px;letter-spacing:-.07em;color:var(--cyan);text-shadow:0 0 8px #53f3ff88,0 0 28px #53f3ff44}
+.subtitle{font-size:12px;color:var(--muted);letter-spacing:.12em}
+.clockbox{margin:26px auto 0;padding:16px 18px;max-width:360px;border:1px solid #245365;background:#07111b;border-radius:8px;box-shadow:0 0 24px #53f3ff12,inset 0 0 18px #53f3ff08}
+.clock-label{font-size:10px;letter-spacing:.2em;color:var(--muted)}
+#clock{display:block;margin:7px 0 3px;font-size:clamp(30px,8vw,42px);font-weight:700;letter-spacing:.08em;color:var(--lime);font-variant-numeric:tabular-nums;text-shadow:0 0 12px #c5ff6680}
+#date{font-size:11px;color:var(--cyan);letter-spacing:.08em}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:22px 0 20px}
+nav button{font:inherit;font-size:11px;letter-spacing:.08em;padding:13px 5px;color:var(--muted);background:#0b1420;border:1px solid var(--line);border-radius:5px;cursor:pointer;transition:.2s}
+nav button:hover,nav button.active{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 14px #53f3ff22}
+main{border:1px solid var(--line);background:linear-gradient(145deg,#0d1622ee,#090e17ee);border-radius:8px;padding:clamp(18px,4vw,30px);min-height:280px}
+.panel{display:none}.panel.active{display:block;animation:appear .25s ease}
+@keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.section-tag{font-size:10px;color:var(--pink);letter-spacing:.2em}
+h2{font-size:20px;color:var(--cyan);margin:9px 0 18px}
+p{font-family:system-ui,sans-serif;color:#b8c8d5;line-height:1.8;font-size:14px}
+.info-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}
+.info{padding:13px;border:1px solid var(--line);background:#08111b;border-radius:5px}
+.info b{display:block;color:var(--lime);font-size:10px;margin-bottom:7px}
+.info span{font-size:12px;color:#c5d4df}
+.link-list{display:grid;gap:10px}
+.link-item{display:flex;justify-content:space-between;align-items:center;padding:14px;border:1px solid var(--line);border-radius:5px;background:#08111b;text-decoration:none;color:var(--white);font-size:12px}
+.link-item:hover{border-color:var(--pink);color:var(--pink)}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.art{position:relative;min-height:145px;border:1px solid var(--line);border-radius:6px;overflow:hidden;cursor:pointer;background:#101a2a}
+.art:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent 35%,#53f3ff30 36% 38%,transparent 39%),radial-gradient(circle at 70% 35%,#ff4fd866,transparent 35%),linear-gradient(145deg,#122b40,#101020 65%,#263047)}
+.art:nth-child(2):before{background:repeating-linear-gradient(135deg,#101a2a 0 9px,#20364a 10px 11px,#101a2a 12px 20px)}
+.art:nth-child(3):before{background:radial-gradient(circle at 50% 50%,#c5ff6688 0 3%,transparent 4%),radial-gradient(circle at 50% 50%,transparent 0 22%,#53f3ff66 23% 24%,transparent 25%),linear-gradient(120deg,#15142b,#0a1722)}
+.art:nth-child(4):before{background:linear-gradient(160deg,transparent 45%,#ff4fd855 46% 48%,transparent 49%),linear-gradient(25deg,#0b1620,#2b1734)}
+.art span{position:absolute;left:11px;bottom:10px;font-size:10px;letter-spacing:.1em;color:white;text-shadow:0 1px 8px #000}
+.art small{position:absolute;right:10px;top:9px;color:var(--lime);font-size:9px}
+.gallery-note{font-size:11px;color:var(--muted);margin-top:12px}
+.modal{display:none;position:fixed;inset:0;z-index:20;background:#02050bea;align-items:center;justify-content:center;padding:24px}
+.modal.open{display:flex}.modal-card{width:min(520px,100%);border:1px solid var(--cyan);border-radius:8px;padding:24px;background:#0c1420;text-align:center;box-shadow:0 0 35px #53f3ff22}
+.modal-card h3{color:var(--cyan)}.close{margin-top:12px;padding:10px 18px;background:transparent;color:var(--cyan);border:1px solid var(--cyan);border-radius:4px;font:inherit}
+footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;padding-top:24px}
+@media(max-width:480px){.wrap{width:calc(100% - 22px);padding-top:18px}.topline{font-size:9px}.hero{padding-top:30px}nav{gap:5px}nav button{font-size:10px;padding:12px 2px}.info-grid{grid-template-columns:1fr}.art{min-height:125px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topline"><span>NEON//ARCHIVE v0.03</span><span class="status">● SYSTEM ONLINE</span></div>
+  <header class="hero">
+    <div class="kicker">PERSONAL WEB TERMINAL</div>
+    <h1>NEON//ARCHIVE</h1>
+    <div class="subtitle">A SMALL CORNER OF THE INTERNET.</div>
+    <div class="clockbox" aria-label="現在の日時">
+      <div class="clock-label">LOCAL TIME // JST</div>
+      <time id="clock">--:--:--</time>
+      <div id="date">日付を読み込み中...</div>
+    </div>
+  </header>
+  <nav aria-label="メインメニュー">
+    <button class="active" data-panel="about">01 ABOUT</button>
+    <button data-panel="links">02 LINKS</button>
+    <button data-panel="gallery">03 GALLERY</button>
+    <button data-panel="extras">04 EXTRAS</button>
+  </nav>
+  <main>
+    <section class="panel active" id="about">
+      <div class="section-tag">// 01 — PROFILE</div><h2>About this archive</h2>
+      <p>ここは自分の好きなものや日々の記録を集めていく、小さな個人サイト。まだ制作途中だけど、少しずつ自分らしい場所にしていく。</p>
+      <div class="info-grid">
+        <div class="info"><b>HANDLE</b><span>YOUR NAME</span></div>
+        <div class="info"><b>LOCATION</b><span>JAPAN</span></div>
+        <div class="info"><b>STATUS</b><span>BUILDING...</span></div>
+        <div class="info"><b>INTERESTS</b><span>MUSIC / WEB / ETC.</span></div>
+      </div>
+    </section>
+    <section class="panel" id="links">
+      <div class="section-tag">// 02 — OUTBOUND</div><h2>Links</h2>
+      <div class="link-list">
+        <a class="link-item" href="#" onclick="return false"> <span>◎ SOCIAL / SNS</span><span>↗</span></a>
+        <a class="link-item" href="#" onclick="return false"> <span>♫ MUSIC</span><span>↗</span></a>
+        <a class="link-item" href="#" onclick="return false"> <span>✉ CONTACT</span><span>↗</span></a>
+      </div>
+      <p class="gallery-note">リンク先はあとから自分のURLに差し替えられるよ。</p>
+    </section>
+    <section class="panel" id="gallery">
+      <div class="section-tag">// 03 — VISUAL LOG</div><h2>Gallery</h2>
+      <div class="gallery">
+        <div class="art" tabindex="0" role="button" data-title="NEON CITY"><small>IMG_001</small><span>NEON CITY</span></div>
+        <div class="art" tabindex="0" role="button" data-title="SIGNAL"><small>IMG_002</small><span>SIGNAL</span></div>
+        <div class="art" tabindex="0" role="button" data-title="ORBIT"><small>IMG_003</small><span>ORBIT</span></div>
+        <div class="art" tabindex="0" role="button" data-title="AFTER DARK"><small>IMG_004</small><span>AFTER DARK</span></div>
+      </div>
+      <div class="gallery-note">サンプル表示です。次の工程で好きな写真に差し替えられるようにするよ。</div>
+    </section>
+    <section class="panel" id="extras">
+      <div class="section-tag">// 04 — SYSTEM TOYS</div><h2>Extras</h2>
+      <div class="info-grid">
+        <div class="info"><b>VISITOR LOG</b><span>COUNT: --</span></div>
+        <div class="info"><b>SECRET AREA</b><span>LOCKED / SOON</span></div>
+      </div>
+      <p>アクセスカウンターや隠しギミックは、あとでデータ保存機能と一緒に実装予定。</p>
+    </section>
+  </main>
+  <footer>© 2026 NEON//ARCHIVE — BUILT IN THE DARK</footer>
+</div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card"><div class="section-tag">// GALLERY PREVIEW</div><h3 id="modalTitle">IMAGE</h3><p>ここに選んだ画像の拡大表示を追加していくよ。</p><button class="close" id="closeModal">CLOSE ×</button></div>
+</div>
+<script>
+(function(){
+  const clock = document.getElementById('clock');
+  const date = document.getElementById('date');
+  function updateClock(){
+    try {
+      const now = new Date();
+      clock.textContent = new Intl.DateTimeFormat('ja-JP',{
+        timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'
+      }).format(now);
+      date.textContent = new Intl.DateTimeFormat('ja-JP',{
+        timeZone:'Asia/Tokyo',year:'numeric',month:'long',day:'numeric',weekday:'long'
+      }).format(now);
+    } catch(error) {
+      const now = new Date();
+      clock.textContent = [now.getHours(),now.getMinutes(),now.getSeconds()].map(v=>String(v).padStart(2,'0')).join(':');
+      date.textContent = now.getFullYear()+'/'+(now.getMonth()+1)+'/'+now.getDate();
+    }
+  }
+  updateClock();
+  window.setInterval(updateClock,1000);
+
+  const buttons = document.querySelectorAll('nav button');
+  const panels = document.querySelectorAll('.panel');
+  buttons.forEach(button => button.addEventListener('click', () => {
+    buttons.forEach(item => item.classList.toggle('active',item===button));
+    panels.forEach(panel => panel.classList.toggle('active',panel.id===button.dataset.panel));
+  }));
+
+  const modal = document.getElementById('modal');
+  const modalTitle = document.getElementById('modalTitle');
+  function openArt(item){modalTitle.textContent=item.dataset.title||'IMAGE';modal.classList.add('open');}
+  document.querySelectorAll('.art').forEach(item=>{
+    item.addEventListener('click',()=>openArt(item));
+    item.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openArt(item);}});
+  });
+  function closeModal(){modal.classList.remove('open');}
+  document.getElementById('closeModal').addEventListener('click',closeModal);
+  modal.addEventListener('click',event=>{if(event.target===modal)closeModal();});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape')closeModal();});
+})();
+</script>
+</body>
+</html>
