@@ -23,6 +23,12 @@ h1{font-size:clamp(35px,9vw,72px);line-height:1;margin:16px 0 12px;letter-spacin
 .clock-label{font-size:10px;letter-spacing:.2em;color:var(--muted)}
 #clock{display:block;margin:7px 0 3px;font-size:clamp(30px,8vw,42px);font-weight:700;letter-spacing:.08em;color:var(--lime);font-variant-numeric:tabular-nums;text-shadow:0 0 12px #c5ff6680}
 #date{font-size:11px;color:var(--cyan);letter-spacing:.08em}
+
+/* Visitor Counter under Clock */
+.visitor-badge{margin:12px auto 0;padding:9px 14px;max-width:360px;border:1px solid var(--line);background:#08121d;border-radius:6px;font-size:11px;color:#b8c8d5;letter-spacing:.06em;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.visitor-num{color:var(--pink);font-weight:700;font-size:13px;letter-spacing:.12em;text-shadow:0 0 10px #ff4fd866;font-variant-numeric:tabular-nums}
+.visitor-hit{color:var(--lime);font-size:10px;border:1px solid var(--lime);padding:1px 5px;border-radius:3px;margin-left:2px}
+
 nav{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:22px 0 20px}
 nav button{font:inherit;font-size:11px;letter-spacing:.06em;padding:13px 4px;color:var(--muted);background:#0b1420;border:1px solid var(--line);border-radius:5px;cursor:pointer;transition:.2s}
 nav button:hover,nav button.active{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 14px #53f3ff22}
@@ -128,6 +134,12 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       <time id="clock">--:--:--</time>
       <div id="date">日付を読み込み中...</div>
     </div>
+    <div class="visitor-badge" aria-live="polite" id="visitorBadge">
+      <span>あなたは</span>
+      <span class="visitor-num" id="globalVisitorNum">-----</span>
+      <span>番目の訪問者です</span>
+      <span class="visitor-hit" id="visitorHitTag" style="display:none">★ KIRIBAN</span>
+    </div>
   </header>
   <nav aria-label="メインメニュー">
     <button class="active" data-panel="about">01 ABOUT</button>
@@ -173,7 +185,7 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       <div class="section-tag" id="extrasTag">// 04 — SYSTEM TOYS</div>
       <h2 id="extrasHeading">Extras</h2>
       <div class="info-grid">
-        <div class="info"><b>LOCAL VISITOR LOG</b><span id="visitCount">COUNT: 001</span></div>
+        <div class="info"><b>PERSONAL VISIT LOG</b><span id="visitCount">COUNT: 001</span></div>
         <div class="info"><b>SECRET AREA</b><span id="secretStatus">LOCKED</span></div>
       </div>
       <div class="secret-box">
@@ -236,12 +248,64 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
     panels.forEach(panel => panel.classList.toggle('active',panel.id===button.dataset.panel));
   }));
 
+  // Personal Local Visit Count (per browser)
+  let localCount = 1;
   try {
     const key = 'neon_archive_visits';
-    const count = (parseInt(localStorage.getItem(key) || '0', 10) || 0) + 1;
-    localStorage.setItem(key, String(count));
-    document.getElementById('visitCount').textContent = 'YOUR VISITS: #' + String(count).padStart(3, '0');
+    localCount = (parseInt(localStorage.getItem(key) || '0', 10) || 0) + 1;
+    localStorage.setItem(key, String(localCount));
+    document.getElementById('visitCount').textContent = 'YOUR VISITS: #' + String(localCount).padStart(3, '0');
   } catch(e) {}
+
+  // Global Visitor Counter under Clock
+  function checkKiriban(num){
+    if (num <= 0) return false;
+    const s = String(num);
+    // 10, 50, 100, 200, 1000... or repdigits like 11, 22, 77, 111
+    if (num % 10 === 0 && (num <= 100 || num % 50 === 0)) return true;
+    if (s.length >= 2 && s.split('').every(ch => ch === s[0])) return true;
+    return false;
+  }
+
+  function displayVisitorNumber(num){
+    const numEl = document.getElementById('globalVisitorNum');
+    const hitEl = document.getElementById('visitorHitTag');
+    numEl.textContent = String(num).padStart(5, '0');
+    if (checkKiriban(num)) {
+      hitEl.style.display = 'inline-block';
+    }
+  }
+
+  (function initGlobalCounter(){
+    const ns = 'ashuno-0920-neon-archive';
+    const counterKey = 'total-visitors';
+    const sessionFlag = 'neon_archive_counted_session';
+    let alreadyCounted = false;
+    try { alreadyCounted = sessionStorage.getItem(sessionFlag) === '1'; } catch(e) {}
+
+    // Use /up on first load in tab session, /get on reload so refreshing doesn't spam count
+    const endpoint = alreadyCounted
+      ? `https://api.counterapi.dev/v1/${ns}/${counterKey}/`
+      : `https://api.counterapi.dev/v1/${ns}/${counterKey}/up`;
+
+    fetch(endpoint)
+      .then(res => {
+        if (!res.ok) throw new Error('Counter API error');
+        return res.json();
+      })
+      .then(data => {
+        if (typeof data.count === 'number') {
+          try { sessionStorage.setItem(sessionFlag, '1'); } catch(e) {}
+          displayVisitorNumber(data.count);
+        } else {
+          displayVisitorNumber(localCount);
+        }
+      })
+      .catch(() => {
+        // Fallback to local count if offline or blocked
+        displayVisitorNumber(localCount);
+      });
+  })();
 
   const modal = document.getElementById('modal');
   const modalCode = document.getElementById('modalCode');
@@ -297,7 +361,6 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       });
     }
 
-    // Now Playing
     const npCard = document.getElementById('npCard');
     if (data.nowPlaying && data.nowPlaying.enabled !== false && (data.nowPlaying.title || data.nowPlaying.artist)) {
       npCard.style.display = 'flex';
@@ -436,7 +499,6 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       };
     }
 
-    // System Logs
     const logList = document.getElementById('logList');
     logList.innerHTML = '';
     const logsData = data.logs || {
