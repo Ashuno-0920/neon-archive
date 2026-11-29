@@ -74,7 +74,6 @@ h1{font-size:clamp(35px,9vw,72px);line-height:1;margin:16px 0 12px;letter-spacin
 .weather-badge b{color:var(--cyan);font-weight:700}
 .weather-badge .w-temp{color:var(--lime)}
 
-/* Cat Room Portal Gate */
 .cat-portal{width:100%;max-width:360px;padding:10px 14px;border:1px solid #3a2645;background:linear-gradient(135deg,#110c1cd9,#081320d9);backdrop-filter:blur(4px);border-radius:6px;text-decoration:none;display:flex;justify-content:space-between;align-items:center;gap:8px;transition:.2s}
 .cat-portal:hover{border-color:var(--pink);box-shadow:0 0 18px #ff4fd826;transform:translateY(-1px)}
 .cat-portal-left{display:flex;align-items:center;gap:9px;text-align:left}
@@ -200,7 +199,7 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
 </div>
 
 <div class="wrap">
-  <div class="topline"><span id="metaVersion">NEON//ARCHIVE v0.09</span><span class="status" id="metaStatus">● SYSTEM ONLINE</span></div>
+  <div class="topline"><span id="metaVersion">NEON//ARCHIVE v0.10</span><span class="status" id="metaStatus">● SYSTEM ONLINE</span></div>
   <header class="hero">
     <div class="kicker" id="metaKicker">PERSONAL WEB TERMINAL</div>
     <h1 id="metaTitle">NEON//ARCHIVE</h1>
@@ -213,7 +212,7 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
     <div class="hero-badges">
       <div class="visitor-badge" aria-live="polite" id="visitorBadge">
         <span>あなたは</span>
-        <span class="visitor-num" id="globalVisitorNum">-----</span>
+        <span class="visitor-num" id="globalVisitorNum">SYNC.</span>
         <span>番目の訪問者です</span>
         <span class="visitor-hit" id="visitorHitTag" style="display:none">★ KIRIBAN</span>
       </div>
@@ -564,28 +563,53 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
     if (checkKiriban(num)) hitEl.style.display = 'inline-block';
   }
 
-  (function initGlobalCounter(){
-    const ns = 'ashuno-0920-neon-archive';
-    const counterKey = 'total-visitors';
-    const sessionFlag = 'neon_archive_counted_session';
+  // --- Cloud Sync Visitor Counter (kvdb.io CORS-safe KV Store) ---
+  (async function initCloudCounter(){
+    const KV_BUCKET = '9X7kP2mN8qR4vW1zL6tB3y';
+    const KV_BASE = `https://kvdb.io/${KV_BUCKET}`;
+    const SESSION_FLAG = 'neon_archive_counted_v2';
+    const CACHE_KEY = 'neon_global_counter_cache';
+
+    let cached = 0;
+    try { cached = parseInt(localStorage.getItem(CACHE_KEY) || '0', 10) || 0; } catch(e) {}
+    if (cached > 0) displayVisitorNumber(cached);
+
     let alreadyCounted = false;
-    try { alreadyCounted = sessionStorage.getItem(sessionFlag) === '1'; } catch(e) {}
+    try { alreadyCounted = sessionStorage.getItem(SESSION_FLAG) === '1'; } catch(e) {}
 
-    const endpoint = alreadyCounted
-      ? `https://api.counterapi.dev/v1/${ns}/${counterKey}/`
-      : `https://api.counterapi.dev/v1/${ns}/${counterKey}/up`;
+    try {
+      // Ensure bucket exists (idempotent POST to root creates bucket if absent)
+      await fetch('https://kvdb.io/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `id=${KV_BUCKET}`
+      }).catch(() => {});
 
-    fetch(endpoint)
-      .then(res => { if (!res.ok) throw new Error(); return res.json(); })
-      .then(data => {
-        if (typeof data.count === 'number') {
-          try { sessionStorage.setItem(sessionFlag, '1'); } catch(e) {}
-          displayVisitorNumber(data.count);
-        } else {
-          displayVisitorNumber(localCount);
+      const getRes = await fetch(`${KV_BASE}/visitors?t=${Date.now()}`);
+      let current = 0;
+      if (getRes.ok) {
+        const txt = await getRes.text();
+        current = parseInt(txt, 10) || 0;
+      }
+
+      if (!alreadyCounted) {
+        const nextVal = current + 1;
+        const postRes = await fetch(`${KV_BASE}/visitors`, {
+          method: 'POST',
+          body: String(nextVal)
+        });
+        if (postRes.ok) {
+          current = nextVal;
+          try { sessionStorage.setItem(SESSION_FLAG, '1'); } catch(e) {}
         }
-      })
-      .catch(() => displayVisitorNumber(localCount));
+      }
+
+      const finalNum = Math.max(current, localCount);
+      try { localStorage.setItem(CACHE_KEY, String(finalNum)); } catch(e) {}
+      displayVisitorNumber(finalNum);
+    } catch(e) {
+      displayVisitorNumber(Math.max(cached, localCount));
+    }
   })();
 
   (function initDailyDiagnostic(){
