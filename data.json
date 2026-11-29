@@ -1,0 +1,69 @@
+{
+  "meta": {
+    "version": "NEON//ARCHIVE v0.04",
+    "status": "● SYSTEM ONLINE",
+    "kicker": "PERSONAL WEB TERMINAL",
+    "title": "NEON//ARCHIVE",
+    "subtitle": "A SMALL CORNER OF THE INTERNET.",
+    "footer": "© 2026 NEON//ARCHIVE — BUILT IN THE DARK"
+  },
+  "about": {
+    "tag": "// 01 — PROFILE",
+    "heading": "About this archive",
+    "description": "ここは自分の好きなものや日々の記録を集めていく、小さな個人サイト。まだ制作途中だけど、少しずつ自分らしい場所にしていく。",
+    "items": [
+      { "label": "HANDLE", "value": "YOUR NAME" },
+      { "label": "LOCATION", "value": "JAPAN" },
+      { "label": "STATUS", "value": "BUILDING..." },
+      { "label": "INTERESTS", "value": "MUSIC / WEB / ETC." }
+    ]
+  },
+  "links": {
+    "tag": "// 02 — OUTBOUND",
+    "heading": "Links",
+    "note": "リンク先はあとから自分のURLに差し替えられるよ。",
+    "items": [
+      { "icon": "◎", "label": "SOCIAL / SNS", "url": "#" },
+      { "icon": "♫", "label": "MUSIC", "url": "#" },
+      { "icon": "✉", "label": "CONTACT", "url": "#" }
+    ]
+  },
+  "gallery": {
+    "tag": "// 03 — VISUAL LOG",
+    "heading": "Gallery",
+    "note": "クリックすると拡大表示されます。",
+    "items": [
+      {
+        "code": "IMG_001",
+        "title": "NEON CITY",
+        "image": "",
+        "caption": "サンプル表示です。管理画面から画像パス（例: images/photo1.jpg）を設定できます。"
+      },
+      {
+        "code": "IMG_002",
+        "title": "SIGNAL",
+        "image": "",
+        "caption": "画像URLやリポジトリ内の相対パスを指定すると、実際の写真が表示されます。"
+      },
+      {
+        "code": "IMG_003",
+        "title": "ORBIT",
+        "image": "",
+        "caption": "モーダル拡大表示にも対応済みです。"
+      },
+      {
+        "code": "IMG_004",
+        "title": "AFTER DARK",
+        "image": "",
+        "caption": "項目は管理画面から自由に増減できます。"
+      }
+    ]
+  },
+  "extras": {
+    "tag": "// 04 — SYSTEM TOYS",
+    "heading": "Extras",
+    "note": "訪問回数はブラウザのローカルストレージに自動記録されます。",
+    "secretCode": "neon",
+    "secretMessage": "ACCESS GRANTED: 隠しエリアのロックを解除しました！管理画面からパスワードとこのメッセージを変更できます。"
+  }
+}
