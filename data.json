@@ -12,10 +12,22 @@
     "heading": "About this archive",
     "description": "ここは自分の好きなものや日々の記録を集めていく、小さな個人サイト。まだ制作途中だけど、少しずつ自分らしい場所にしていく。",
     "items": [
-      { "label": "HANDLE", "value": "YOUR NAME" },
-      { "label": "LOCATION", "value": "JAPAN" },
-      { "label": "STATUS", "value": "BUILDING..." },
-      { "label": "INTERESTS", "value": "MUSIC / WEB / ETC." }
+      {
+        "label": "HANDLE",
+        "value": "YOUR NAME"
+      },
+      {
+        "label": "LOCATION",
+        "value": "JAPAN"
+      },
+      {
+        "label": "STATUS",
+        "value": "BUILDING..."
+      },
+      {
+        "label": "INTERESTS",
+        "value": "MUSIC / WEB / ETC."
+      }
     ]
   },
   "links": {
@@ -23,9 +35,21 @@
     "heading": "Links",
     "note": "リンク先はあとから自分のURLに差し替えられるよ。",
     "items": [
-      { "icon": "◎", "label": "SOCIAL / SNS", "url": "#" },
-      { "icon": "♫", "label": "MUSIC", "url": "#" },
-      { "icon": "✉", "label": "CONTACT", "url": "#" }
+      {
+        "icon": "◎",
+        "label": "SOCIAL / SNS",
+        "url": "#"
+      },
+      {
+        "icon": "♫",
+        "label": "MUSIC",
+        "url": "#"
+      },
+      {
+        "icon": "✉",
+        "label": "CONTACT",
+        "url": "#"
+      }
     ]
   },
   "gallery": {
