@@ -35,7 +35,6 @@ h1{margin:6px 0 4px;font-size:clamp(22px,5vw,30px);color:var(--cyan);letter-spac
 .lv-badge b{display:block;font-size:14px;color:var(--lime);letter-spacing:.08em}
 .lv-badge span{font-size:10px;color:var(--muted)}
 
-/* Cat Stage */
 .stage{position:relative;margin:16px 0;padding:22px 16px 18px;border:1px solid #22475a;border-radius:8px;background:radial-gradient(circle at 50% 65%,#13283a 0%,#060b12 75%);text-align:center;overflow:hidden}
 .speech-bubble{display:inline-block;max-width:92%;padding:10px 16px;border:1px solid var(--cyan);background:#07131fe6;border-radius:18px;font-family:system-ui,sans-serif;font-size:13px;color:var(--white);line-height:1.5;margin-bottom:14px;position:relative;box-shadow:0 0 16px #53f3ff22}
 .speech-bubble:after{content:"";position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);border-width:7px 7px 0;border-style:solid;border-color:var(--cyan) transparent transparent}
@@ -51,7 +50,6 @@ h1{margin:6px 0 4px;font-size:clamp(22px,5vw,30px);color:var(--cyan);letter-spac
 
 .stage-hint{font-size:10px;color:var(--muted);margin-top:8px;letter-spacing:.08em}
 
-/* Status Gauges */
 .gauges{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:16px 0}
 .gauge-box{padding:12px 14px;border:1px solid var(--line);background:#08111b;border-radius:6px}
 .gauge-top{display:flex;justify-content:space-between;font-size:11px;margin-bottom:7px}
@@ -61,7 +59,6 @@ h1{margin:6px 0 4px;font-size:clamp(22px,5vw,30px);color:var(--cyan);letter-spac
 .bar-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--lime));width:70%;transition:width .4s ease}
 .bar-fill.mood{background:linear-gradient(90deg,var(--pink),#ff9ce9)}
 
-/* Nickname & Action Controls */
 .care-panel{padding:16px;border:1px solid #244a5e;background:#08121d;border-radius:8px;margin-top:16px}
 .nick-row{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
 .nick-row label{font-size:10px;color:var(--muted);letter-spacing:.1em}
@@ -75,7 +72,6 @@ h1{margin:6px 0 4px;font-size:clamp(22px,5vw,30px);color:var(--cyan);letter-spac
 .act-btn small{font-size:10px;color:var(--muted)}
 .care-status{margin-top:10px;font-size:11px;color:var(--lime);min-height:16px;text-align:center}
 
-/* Shared Care Log Timeline */
 .log-section{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
 .log-head-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .log-head-row h2{margin:0;font-size:14px;color:var(--cyan);letter-spacing:.1em}
@@ -118,28 +114,19 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       </div>
     </div>
 
-    <!-- Interactive Cat Stage -->
     <div class="stage">
-      <div class="speech-bubble" id="catSpeech">……システム起動中。誰か来たのかニャ？</div>
+      <div class="speech-bubble" id="catSpeech">……クラウド同期中。誰か来たのかニャ？</div>
       <div class="cat-sprite-wrap" id="catSprite" role="button" tabindex="0" title="タップしてなでる">
-        <!-- Pixel-Cyber SVG Cat -->
         <svg class="cat-svg" viewBox="0 0 160 140" xmlns="http://www.w3.org/2000/svg">
-          <!-- Tail -->
           <path d="M118 96 Q146 82 142 56 Q140 44 132 48" fill="none" stroke="#53f3ff" stroke-width="6" stroke-linecap="round"/>
-          <!-- Body -->
           <rect x="48" y="68" width="64" height="48" rx="18" fill="#0d1b2a" stroke="#53f3ff" stroke-width="3"/>
-          <!-- Collar -->
           <rect x="54" y="66" width="52" height="7" rx="3" fill="#ff4fd8"/>
           <circle cx="80" cy="73" r="4" fill="#c5ff66"/>
-          <!-- Head -->
           <rect x="42" y="26" width="76" height="50" rx="18" fill="#0d1b2a" stroke="#53f3ff" stroke-width="3"/>
-          <!-- Left Ear -->
           <polygon points="46,34 40,8 64,26" fill="#0d1b2a" stroke="#53f3ff" stroke-width="3" stroke-linejoin="round"/>
           <polygon points="49,29 45,15 59,26" fill="#ff4fd8"/>
-          <!-- Right Ear -->
           <polygon points="114,34 120,8 96,26" fill="#0d1b2a" stroke="#53f3ff" stroke-width="3" stroke-linejoin="round"/>
           <polygon points="111,29 115,15 101,26" fill="#ff4fd8"/>
-          <!-- Eyes (Normal vs Happy) -->
           <g id="eyesNormal">
             <ellipse cx="63" cy="50" rx="6" ry="7" fill="#c5ff66"/>
             <ellipse cx="97" cy="50" rx="6" ry="7" fill="#c5ff66"/>
@@ -150,15 +137,12 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
             <path d="M56 51 Q63 43 70 51" fill="none" stroke="#c5ff66" stroke-width="3.5" stroke-linecap="round"/>
             <path d="M90 51 Q97 43 104 51" fill="none" stroke="#c5ff66" stroke-width="3.5" stroke-linecap="round"/>
           </g>
-          <!-- Nose & Mouth -->
           <polygon points="77,57 83,57 80,61" fill="#ff4fd8"/>
           <path d="M73 63 Q77 67 80 62 Q83 67 87 63" fill="none" stroke="#e8f7ff" stroke-width="2" stroke-linecap="round"/>
-          <!-- Whiskers -->
           <line x1="26" y1="48" x2="40" y2="50" stroke="#53f3ff" stroke-width="2" stroke-linecap="round"/>
           <line x1="26" y1="56" x2="40" y2="55" stroke="#53f3ff" stroke-width="2" stroke-linecap="round"/>
           <line x1="120" y1="50" x2="134" y2="48" stroke="#53f3ff" stroke-width="2" stroke-linecap="round"/>
           <line x1="120" y1="55" x2="134" y2="56" stroke="#53f3ff" stroke-width="2" stroke-linecap="round"/>
-          <!-- Paws -->
           <rect x="56" y="110" width="16" height="10" rx="5" fill="#0d1b2a" stroke="#53f3ff" stroke-width="2.5"/>
           <rect x="88" y="110" width="16" height="10" rx="5" fill="#0d1b2a" stroke="#53f3ff" stroke-width="2.5"/>
         </svg>
@@ -166,7 +150,6 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       <div class="stage-hint">※ 猫をタップするか、下のボタンでお世話できます</div>
     </div>
 
-    <!-- Shared Gauges -->
     <div class="gauges">
       <div class="gauge-box">
         <div class="gauge-top"><b>HUNGER // 満腹度</b><span id="hungerVal">--%</span></div>
@@ -178,7 +161,6 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       </div>
     </div>
 
-    <!-- Care Actions -->
     <div class="care-panel">
       <div class="nick-row">
         <label for="nickInput">NICKNAME (任意):</label>
@@ -198,14 +180,13 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
           <small>ごきげん +25 / 満腹 -5</small>
         </button>
       </div>
-      <div class="care-status" id="careStatus">みんなでお世話データを同期中...</div>
+      <div class="care-status" id="careStatus">クラウドと同期中...</div>
     </div>
 
-    <!-- Shared Care Log -->
     <div class="log-section">
       <div class="log-head-row">
         <h2>RECENT CARE LOG // みんなのお世話履歴</h2>
-        <button type="button" class="refresh-mini" id="refreshLogBtn">↻ 更新</button>
+        <button type="button" class="refresh-mini" id="refreshLogBtn">↻ クラウド再同期</button>
       </div>
       <div class="care-list" id="careList">
         <div class="env-pill">履歴を読み込み中...</div>
@@ -220,8 +201,11 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
 (function(){
   const NICK_KEY = 'neon_cat_nickname';
   const COOLDOWN_KEY = 'neon_cat_last_action_ts';
-  const STORAGE_URL = 'https://jsonblob.com/api/jsonBlob';
-  let blobId = '019ad3c8-4f21-7a90-8c3e-9d12b5e74108';
+  const CACHE_STATE_KEY = 'neon_cat_cloud_cache_v2';
+
+  // CORS-safe Cloud KV Store (kvdb.io)
+  const KV_BUCKET = '9X7kP2mN8qR4vW1zL6tB3y';
+  const KV_STATE_URL = `https://kvdb.io/${KV_BUCKET}/cat_state`;
 
   let envInfo = { city: '', weather: 'clear', temp: null, label: 'AMBIENT' };
   let petState = {
@@ -232,7 +216,11 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
     logs: []
   };
 
-  // Load saved nickname
+  try {
+    const cached = JSON.parse(localStorage.getItem(CACHE_STATE_KEY) || 'null');
+    if (cached && typeof cached === 'object') petState = applyTimeDecay(cached);
+  } catch(e) {}
+
   const nickInput = document.getElementById('nickInput');
   try {
     const savedNick = localStorage.getItem(NICK_KEY);
@@ -346,7 +334,6 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
     const now = Date.now();
     const last = raw.updatedAt || now;
     const elapsedHours = Math.max(0, (now - last) / 3600000);
-    // Slowly gets hungry over hours (-3 per hour)
     const decayedHunger = Math.max(10, Math.min(100, Math.round((raw.hunger ?? 70) - elapsedHours * 3)));
     const decayedMood = Math.max(15, Math.min(100, Math.round((raw.mood ?? 75) - elapsedHours * 2)));
     return {
@@ -448,32 +435,44 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
     updateSpeechByState(speech);
   }
 
+  async function ensureBucket(){
+    await fetch('https://kvdb.io/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: `id=${KV_BUCKET}`
+    }).catch(() => {});
+  }
+
   async function syncPetState(){
     const statusEl = document.getElementById('careStatus');
+    renderPetUI();
     try {
-      const res = await fetch(`${STORAGE_URL}/${blobId}?t=${Date.now()}`, {
-        headers: { 'Accept': 'application/json' }
-      });
+      await ensureBucket();
+      const res = await fetch(`${KV_STATE_URL}?t=${Date.now()}`);
       if (res.status === 404) {
-        await fetch(STORAGE_URL, {
+        // Initialize cloud record on first ever run
+        await fetch(KV_STATE_URL, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
           body: JSON.stringify(petState)
-        }).then(r => {
-          const loc = r.headers.get('Location') || '';
-          const id = loc.split('/').pop();
-          if (id) blobId = id;
-        }).catch(() => {});
+        });
       } else if (res.ok) {
         const data = await res.json();
-        petState = applyTimeDecay(data);
+        if (data && typeof data === 'object') {
+          petState = applyTimeDecay(data);
+          try { localStorage.setItem(CACHE_STATE_KEY, JSON.stringify(petState)); } catch(e) {}
+        }
+      } else {
+        throw new Error('HTTP ' + res.status);
       }
       renderPetUI();
       updateSpeechByState();
-      statusEl.textContent = '✔ リアルタイム共有中（誰かがお世話すると全員に反映されます）';
+      statusEl.style.color = 'var(--lime)';
+      statusEl.textContent = '✔ クラウド同期完了（誰かがお世話すると全員に反映されます）';
     } catch(e) {
       renderPetUI();
-      statusEl.textContent = 'オフラインモードで表示中';
+      updateSpeechByState();
+      statusEl.style.color = 'var(--pink)';
+      statusEl.textContent = '⚠ 通信エラー（キャッシュを表示中）';
     }
   }
 
@@ -502,6 +501,19 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
 
     const btns = [document.getElementById('btnFeed'), document.getElementById('btnPet'), document.getElementById('btnPlay')];
     btns.forEach(b => b.disabled = true);
+    statusEl.style.color = 'var(--cyan)';
+    statusEl.textContent = 'クラウドに記録を送信中...';
+
+    // Fetch latest cloud state first to avoid overwriting another visitor's care
+    try {
+      const latestRes = await fetch(`${KV_STATE_URL}?t=${Date.now()}`);
+      if (latestRes.ok) {
+        const latestData = await latestRes.json();
+        if (latestData && typeof latestData === 'object') {
+          petState = applyTimeDecay(latestData);
+        }
+      }
+    } catch(e) {}
 
     const nick = nickInput.value.trim().slice(0, 16) || '名無しの訪問者';
     let actionLabel = '', emoji = '💖', reply = '';
@@ -536,19 +548,21 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
 
     triggerReactionAnim(emoji, reply);
     renderPetUI();
+    try { localStorage.setItem(CACHE_STATE_KEY, JSON.stringify(petState)); } catch(e) {}
 
     try {
-      await fetch(`${STORAGE_URL}/${blobId}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      await ensureBucket();
+      const saveRes = await fetch(KV_STATE_URL, {
+        method: 'POST',
         body: JSON.stringify(petState)
       });
+      if (!saveRes.ok) throw new Error('HTTP ' + saveRes.status);
       try { localStorage.setItem(COOLDOWN_KEY, String(Date.now())); } catch(e) {}
       statusEl.style.color = 'var(--lime)';
-      statusEl.textContent = `✔ 記録しました！（${nick}のお世話が全員の画面に反映されました）`;
+      statusEl.textContent = `✔ クラウド同期完了！（${nick}のお世話が全員の画面に反映されました）`;
     } catch(e) {
       statusEl.style.color = 'var(--pink)';
-      statusEl.textContent = '通信エラーのためローカルのみ反映されました';
+      statusEl.textContent = '⚠ クラウド送信に失敗しました（ネットワークを確認してください）';
     } finally {
       btns.forEach(b => b.disabled = false);
     }
@@ -559,7 +573,7 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
   document.getElementById('btnPlay').onclick = () => performCare('play');
   document.getElementById('catSprite').onclick = () => performCare('pet');
   document.getElementById('refreshLogBtn').onclick = () => {
-    document.getElementById('careStatus').textContent = '最新データを取得中...';
+    document.getElementById('careStatus').textContent = 'クラウドから最新データを取得中...';
     syncPetState();
   };
 
@@ -569,7 +583,6 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       if (data && data.cat) {
         if (data.cat.name) document.getElementById('catName').textContent = data.cat.name;
         if (data.cat.bio) document.getElementById('catBio').textContent = data.cat.bio;
-        if (data.cat.blobId) blobId = data.cat.blobId;
       }
       syncPetState();
     })
