@@ -12,9 +12,27 @@ html{scroll-behavior:smooth}
 body{margin:0;background:radial-gradient(ellipse at 50% -15%,#142b3b 0%,var(--bg) 52%);color:var(--white);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;min-height:100vh}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:10;background:repeating-linear-gradient(to bottom,transparent 0 3px,rgba(0,0,0,.16) 4px);opacity:.28}
 a{color:var(--cyan)}
+
+/* Maintenance Top Banner */
+.maint-banner{display:none;background:linear-gradient(90deg,#2a0b1e,#1a0a18);border-bottom:1px solid var(--pink);color:#ffd6f4;padding:10px 14px;font-size:11px;text-align:center;letter-spacing:.06em;line-height:1.6}
+.maint-banner.active{display:block}
+.maint-banner b{color:var(--pink);margin-right:6px;letter-spacing:.12em}
+.maint-banner .eta{color:var(--lime);margin-left:8px}
+
+/* Maintenance Full Lock Screen */
+.maint-lock{display:none;margin:26px auto 0;border:1px solid var(--pink);background:linear-gradient(145deg,#140c1aee,#090c15ee);border-radius:8px;padding:clamp(22px,5vw,36px);text-align:center;box-shadow:0 0 32px #ff4fd81a}
+.maint-lock.active{display:block;animation:appear .25s ease}
+.maint-lock h2{color:var(--pink);font-size:clamp(20px,5vw,26px);margin:10px 0 14px;letter-spacing:.06em}
+.maint-lock p{max-width:540px;margin:0 auto 18px;color:#d6e2ec;white-space:pre-wrap}
+.maint-eta-box{display:inline-block;padding:10px 16px;border:1px solid #3c2138;background:#0c0912;border-radius:5px;font-size:11px;color:var(--lime);letter-spacing:.1em;margin-bottom:18px}
+.maint-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px}
+.maint-links a{font-size:11px;padding:8px 13px;border:1px solid var(--line);border-radius:4px;background:#08111b;color:var(--cyan);text-decoration:none}
+.maint-links a:hover{border-color:var(--pink);color:var(--pink)}
+
 .wrap{width:min(920px,calc(100% - 28px));margin:auto;padding:28px 0 44px}
 .topline{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px;color:var(--muted);font-size:11px;letter-spacing:.12em}
 .status{color:var(--lime)}
+.status.maint{color:var(--pink)}
 .hero{padding:38px 0 28px;text-align:center}
 .kicker{font-size:11px;color:var(--lime);letter-spacing:.25em}
 h1{font-size:clamp(35px,9vw,72px);line-height:1;margin:16px 0 12px;letter-spacing:-.07em;color:var(--cyan);text-shadow:0 0 8px #53f3ff88,0 0 28px #53f3ff44}
@@ -123,6 +141,14 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
 </style>
 </head>
 <body>
+
+<!-- Maintenance Top Banner (Banner Mode) -->
+<div class="maint-banner" id="maintBanner" role="status">
+  <b>⚠ MAINTENANCE</b>
+  <span id="maintBannerMsg">現在一部コンテンツの調整中です。</span>
+  <span class="eta" id="maintBannerEta"></span>
+</div>
+
 <div class="wrap">
   <div class="topline"><span id="metaVersion">NEON//ARCHIVE v0.05</span><span class="status" id="metaStatus">● SYSTEM ONLINE</span></div>
   <header class="hero">
@@ -141,71 +167,85 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       <span class="visitor-hit" id="visitorHitTag" style="display:none">★ KIRIBAN</span>
     </div>
   </header>
-  <nav aria-label="メインメニュー">
-    <button class="active" data-panel="about">01 ABOUT</button>
-    <button data-panel="links">02 LINKS</button>
-    <button data-panel="gallery">03 GALLERY</button>
-    <button data-panel="extras">04 EXTRAS</button>
-    <button data-panel="logs">05 LOGS</button>
-  </nav>
-  <main>
-    <section class="panel active" id="about">
-      <div class="section-tag" id="aboutTag">// 01 — PROFILE</div>
-      <h2 id="aboutHeading">About this archive</h2>
-      <p id="aboutDesc"></p>
-      <div class="info-grid" id="aboutGrid"></div>
-      <a class="np-card" id="npCard" href="#" style="display:none">
-        <div class="np-left">
-          <div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-          <div class="np-meta">
-            <div class="np-label" id="npLabel">NOW PLAYING // HEAVY ROTATION</div>
-            <div class="np-title" id="npTitle">TRACK TITLE</div>
-            <div class="np-artist" id="npArtist">ARTIST NAME</div>
+
+  <!-- Maintenance Full Lock View (Lock Mode) -->
+  <section class="maint-lock" id="maintLock" aria-label="メンテナンスのお知らせ">
+    <div class="section-tag">// 503 — SYSTEM MAINTENANCE</div>
+    <h2 id="maintLockTitle">UNDER MAINTENANCE</h2>
+    <p id="maintLockMsg">現在システムメンテナンスのため、一時的に公開を停止しています。完了までしばらくお待ちください。</p>
+    <div class="maint-eta-box" id="maintLockEta" style="display:none"></div>
+    <div class="maint-links" id="maintLockLinks"></div>
+  </section>
+
+  <!-- Normal Content Area -->
+  <div id="normalContent">
+    <nav aria-label="メインメニュー">
+      <button class="active" data-panel="about">01 ABOUT</button>
+      <button data-panel="links">02 LINKS</button>
+      <button data-panel="gallery">03 GALLERY</button>
+      <button data-panel="extras">04 EXTRAS</button>
+      <button data-panel="logs">05 LOGS</button>
+    </nav>
+    <main>
+      <section class="panel active" id="about">
+        <div class="section-tag" id="aboutTag">// 01 — PROFILE</div>
+        <h2 id="aboutHeading">About this archive</h2>
+        <p id="aboutDesc"></p>
+        <div class="info-grid" id="aboutGrid"></div>
+        <a class="np-card" id="npCard" href="#" style="display:none">
+          <div class="np-left">
+            <div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+            <div class="np-meta">
+              <div class="np-label" id="npLabel">NOW PLAYING // HEAVY ROTATION</div>
+              <div class="np-title" id="npTitle">TRACK TITLE</div>
+              <div class="np-artist" id="npArtist">ARTIST NAME</div>
+            </div>
           </div>
+          <span class="np-arrow" id="npArrow">↗</span>
+        </a>
+      </section>
+
+      <section class="panel" id="links">
+        <div class="section-tag" id="linksTag">// 02 — OUTBOUND</div>
+        <h2 id="linksHeading">Links</h2>
+        <div class="link-list" id="linkList"></div>
+        <p class="gallery-note" id="linksNote"></p>
+      </section>
+
+      <section class="panel" id="gallery">
+        <div class="section-tag" id="galleryTag">// 03 — VISUAL LOG</div>
+        <h2 id="galleryHeading">Gallery</h2>
+        <div class="gallery" id="galleryGrid"></div>
+        <div class="gallery-note" id="galleryNote"></div>
+      </section>
+
+      <section class="panel" id="extras">
+        <div class="section-tag" id="extrasTag">// 04 — SYSTEM TOYS</div>
+        <h2 id="extrasHeading">Extras</h2>
+        <div class="info-grid">
+          <div class="info"><b>PERSONAL VISIT LOG</b><span id="visitCount">COUNT: 001</span></div>
+          <div class="info"><b>SECRET AREA</b><span id="secretStatus">LOCKED</span></div>
         </div>
-        <span class="np-arrow" id="npArrow">↗</span>
-      </a>
-    </section>
+        <div class="secret-box">
+          <div class="section-tag">// PASSCODE AUTHENTICATION</div>
+          <form class="secret-form" id="secretForm">
+            <input type="password" id="secretInput" placeholder="パスコードを入力..." autocomplete="off">
+            <button type="submit">UNLOCK</button>
+          </form>
+          <div class="secret-result" id="secretResult"></div>
+        </div>
+        <p class="gallery-note" id="extrasNote"></p>
+      </section>
 
-    <section class="panel" id="links">
-      <div class="section-tag" id="linksTag">// 02 — OUTBOUND</div>
-      <h2 id="linksHeading">Links</h2>
-      <div class="link-list" id="linkList"></div>
-      <p class="gallery-note" id="linksNote"></p>
-    </section>
+      <section class="panel" id="logs">
+        <div class="section-tag" id="logsTag">// 05 — SYSTEM LOGS</div>
+        <h2 id="logsHeading">Activity &amp; Updates</h2>
+        <div class="log-list" id="logList"></div>
+        <p class="gallery-note" id="logsNote"></p>
+      </section>
+    </main>
+  </div>
 
-    <section class="panel" id="gallery">
-      <div class="section-tag" id="galleryTag">// 03 — VISUAL LOG</div>
-      <h2 id="galleryHeading">Gallery</h2>
-      <div class="gallery" id="galleryGrid"></div>
-      <div class="gallery-note" id="galleryNote"></div>
-    </section>
-
-    <section class="panel" id="extras">
-      <div class="section-tag" id="extrasTag">// 04 — SYSTEM TOYS</div>
-      <h2 id="extrasHeading">Extras</h2>
-      <div class="info-grid">
-        <div class="info"><b>PERSONAL VISIT LOG</b><span id="visitCount">COUNT: 001</span></div>
-        <div class="info"><b>SECRET AREA</b><span id="secretStatus">LOCKED</span></div>
-      </div>
-      <div class="secret-box">
-        <div class="section-tag">// PASSCODE AUTHENTICATION</div>
-        <form class="secret-form" id="secretForm">
-          <input type="password" id="secretInput" placeholder="パスコードを入力..." autocomplete="off">
-          <button type="submit">UNLOCK</button>
-        </form>
-        <div class="secret-result" id="secretResult"></div>
-      </div>
-      <p class="gallery-note" id="extrasNote"></p>
-    </section>
-
-    <section class="panel" id="logs">
-      <div class="section-tag" id="logsTag">// 05 — SYSTEM LOGS</div>
-      <h2 id="logsHeading">Activity &amp; Updates</h2>
-      <div class="log-list" id="logList"></div>
-      <p class="gallery-note" id="logsNote"></p>
-    </section>
-  </main>
   <footer id="metaFooter">© 2026 NEON//ARCHIVE — BUILT IN THE DARK</footer>
 </div>
 
@@ -248,7 +288,6 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
     panels.forEach(panel => panel.classList.toggle('active',panel.id===button.dataset.panel));
   }));
 
-  // Personal Local Visit Count (per browser)
   let localCount = 1;
   try {
     const key = 'neon_archive_visits';
@@ -257,11 +296,9 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
     document.getElementById('visitCount').textContent = 'YOUR VISITS: #' + String(localCount).padStart(3, '0');
   } catch(e) {}
 
-  // Global Visitor Counter under Clock
   function checkKiriban(num){
     if (num <= 0) return false;
     const s = String(num);
-    // 10, 50, 100, 200, 1000... or repdigits like 11, 22, 77, 111
     if (num % 10 === 0 && (num <= 100 || num % 50 === 0)) return true;
     if (s.length >= 2 && s.split('').every(ch => ch === s[0])) return true;
     return false;
@@ -271,9 +308,7 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
     const numEl = document.getElementById('globalVisitorNum');
     const hitEl = document.getElementById('visitorHitTag');
     numEl.textContent = String(num).padStart(5, '0');
-    if (checkKiriban(num)) {
-      hitEl.style.display = 'inline-block';
-    }
+    if (checkKiriban(num)) hitEl.style.display = 'inline-block';
   }
 
   (function initGlobalCounter(){
@@ -283,16 +318,12 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
     let alreadyCounted = false;
     try { alreadyCounted = sessionStorage.getItem(sessionFlag) === '1'; } catch(e) {}
 
-    // Use /up on first load in tab session, /get on reload so refreshing doesn't spam count
     const endpoint = alreadyCounted
       ? `https://api.counterapi.dev/v1/${ns}/${counterKey}/`
       : `https://api.counterapi.dev/v1/${ns}/${counterKey}/up`;
 
     fetch(endpoint)
-      .then(res => {
-        if (!res.ok) throw new Error('Counter API error');
-        return res.json();
-      })
+      .then(res => { if (!res.ok) throw new Error(); return res.json(); })
       .then(data => {
         if (typeof data.count === 'number') {
           try { sessionStorage.setItem(sessionFlag, '1'); } catch(e) {}
@@ -301,10 +332,7 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
           displayVisitorNumber(localCount);
         }
       })
-      .catch(() => {
-        // Fallback to local count if offline or blocked
-        displayVisitorNumber(localCount);
-      });
+      .catch(() => displayVisitorNumber(localCount));
   })();
 
   const modal = document.getElementById('modal');
@@ -341,6 +369,54 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       document.getElementById('metaTitle').textContent = data.meta.title || '';
       document.getElementById('metaSubtitle').textContent = data.meta.subtitle || '';
       document.getElementById('metaFooter').textContent = data.meta.footer || '';
+    }
+
+    // Maintenance Mode Handling (off / banner / lock)
+    const maint = data.maintenance || { mode: 'off' };
+    const mode = maint.mode || 'off';
+    const bannerEl = document.getElementById('maintBanner');
+    const lockEl = document.getElementById('maintLock');
+    const normalEl = document.getElementById('normalContent');
+    const statusEl = document.getElementById('metaStatus');
+
+    bannerEl.classList.remove('active');
+    lockEl.classList.remove('active');
+    normalEl.style.display = 'block';
+    statusEl.classList.remove('maint');
+
+    if (mode === 'banner') {
+      bannerEl.classList.add('active');
+      document.getElementById('maintBannerMsg').textContent = maint.message || '現在一部コンテンツの調整中です。';
+      document.getElementById('maintBannerEta').textContent = maint.eta ? `[予定: ${maint.eta}]` : '';
+      statusEl.textContent = '● PARTIAL MAINTENANCE';
+      statusEl.classList.add('maint');
+    } else if (mode === 'lock') {
+      lockEl.classList.add('active');
+      normalEl.style.display = 'none';
+      statusEl.textContent = '● SYSTEM MAINTENANCE';
+      statusEl.classList.add('maint');
+      document.getElementById('maintLockTitle').textContent = maint.title || 'UNDER MAINTENANCE';
+      document.getElementById('maintLockMsg').textContent = maint.message || '現在システムメンテナンスのため、一時的に公開を停止しています。';
+      const etaBox = document.getElementById('maintLockEta');
+      if (maint.eta) {
+        etaBox.style.display = 'inline-block';
+        etaBox.textContent = 'ESTIMATED RESUME // ' + maint.eta;
+      } else {
+        etaBox.style.display = 'none';
+      }
+      const lockLinks = document.getElementById('maintLockLinks');
+      lockLinks.innerHTML = '';
+      if (maint.showLinks && data.links && Array.isArray(data.links.items)) {
+        data.links.items.forEach(item => {
+          if (!item.url || item.url === '#') return;
+          const a = document.createElement('a');
+          a.href = item.url;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.textContent = (item.label || 'LINK') + ' ↗';
+          lockLinks.appendChild(a);
+        });
+      }
     }
 
     if (data.about) {
@@ -506,7 +582,7 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       heading: 'Activity & Updates',
       note: '管理画面の「05 // LOGS」から更新履歴や一言メモを追加できます。',
       items: [
-        { date: '2026.11.29', tag: 'SYSTEM', text: 'NEON//ARCHIVE v0.05 — Now Playing 枠とシステムログ機能を追加。' }
+        { date: '2026.11.29', tag: 'SYSTEM', text: 'NEON//ARCHIVE v0.05 — メンテナンスモード機能を追加。' }
       ]
     };
     document.getElementById('logsTag').textContent = logsData.tag || '';
