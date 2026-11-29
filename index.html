@@ -47,7 +47,7 @@ h1{font-size:clamp(35px,9vw,72px);line-height:1;margin:16px 0 12px;letter-spacin
 .visitor-num{color:var(--pink);font-weight:700;font-size:13px;letter-spacing:.12em;text-shadow:0 0 10px #ff4fd866;font-variant-numeric:tabular-nums}
 .visitor-hit{color:var(--lime);font-size:10px;border:1px solid var(--lime);padding:1px 5px;border-radius:3px;margin-left:2px}
 
-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:22px 0 20px}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:22px 0 20px}
 nav button{font:inherit;font-size:11px;letter-spacing:.06em;padding:13px 4px;color:var(--muted);background:#0b1420;border:1px solid var(--line);border-radius:5px;cursor:pointer;transition:.2s}
 nav button:hover,nav button.active{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 14px #53f3ff22}
 main{border:1px solid var(--line);background:linear-gradient(145deg,#0d1622ee,#090e17ee);border-radius:8px;padding:clamp(18px,4vw,30px);min-height:280px}
@@ -108,6 +108,28 @@ p{font-family:system-ui,sans-serif;color:#b8c8d5;line-height:1.8;font-size:14px}
 .log-tag{color:var(--pink);background:#1b1124;padding:2px 6px;border-radius:3px;letter-spacing:.08em}
 .log-body{font-family:system-ui,sans-serif;font-size:13px;color:#d2e0eb;line-height:1.65;white-space:pre-wrap}
 
+/* BBS (In-site Thread) */
+.bbs-form-box{padding:15px;border:1px solid #244a5e;background:#08111b;border-radius:6px;margin-bottom:18px}
+.bbs-id-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:10px;color:var(--muted);margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.bbs-id-badge{color:var(--lime);font-weight:700;letter-spacing:.08em}
+.bbs-row{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.bbs-row input{flex:1;min-width:160px;background:#050a10;border:1px solid var(--line);color:var(--white);padding:9px 11px;border-radius:4px;font-family:system-ui,sans-serif;font-size:12px}
+.bbs-row input:focus,.bbs-textarea:focus{outline:none;border-color:var(--cyan)}
+.bbs-textarea{width:100%;min-height:74px;background:#050a10;border:1px solid var(--line);color:var(--white);padding:9px 11px;border-radius:4px;font-family:system-ui,sans-serif;font-size:13px;resize:vertical;margin-bottom:10px}
+.bbs-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.bbs-submit{background:var(--cyan);color:#050a10;border:none;padding:9px 18px;border-radius:4px;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.bbs-submit:hover{background:#7cf6ff}
+.bbs-submit:disabled{opacity:.5;cursor:not-allowed}
+.bbs-status{font-size:11px;color:var(--muted)}
+.bbs-list{display:grid;gap:10px}
+.bbs-post{padding:12px 14px;border:1px solid var(--line);border-left:2px solid var(--pink);background:#08111b;border-radius:5px}
+.bbs-post-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;font-size:11px}
+.bbs-author{color:var(--cyan);font-weight:700}
+.bbs-author.anon{color:#9eb3c4;font-weight:400}
+.bbs-uid{color:var(--pink);font-size:10px;margin-left:6px;font-family:ui-monospace,monospace}
+.bbs-time{color:var(--muted);font-size:10px}
+.bbs-msg{font-family:system-ui,sans-serif;font-size:13px;color:#dce8f2;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+
 /* Extras */
 .secret-box{margin-top:16px;padding:16px;border:1px solid var(--line);background:#08111b;border-radius:6px}
 .secret-form{display:flex;gap:8px;margin-top:10px}
@@ -150,7 +172,7 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
 </div>
 
 <div class="wrap">
-  <div class="topline"><span id="metaVersion">NEON//ARCHIVE v0.05</span><span class="status" id="metaStatus">● SYSTEM ONLINE</span></div>
+  <div class="topline"><span id="metaVersion">NEON//ARCHIVE v0.06</span><span class="status" id="metaStatus">● SYSTEM ONLINE</span></div>
   <header class="hero">
     <div class="kicker" id="metaKicker">PERSONAL WEB TERMINAL</div>
     <h1 id="metaTitle">NEON//ARCHIVE</h1>
@@ -185,6 +207,7 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       <button data-panel="gallery">03 GALLERY</button>
       <button data-panel="extras">04 EXTRAS</button>
       <button data-panel="logs">05 LOGS</button>
+      <button data-panel="bbs" id="navBbsBtn">06 BBS</button>
     </nav>
     <main>
       <section class="panel active" id="about">
@@ -242,6 +265,32 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
         <h2 id="logsHeading">Activity &amp; Updates</h2>
         <div class="log-list" id="logList"></div>
         <p class="gallery-note" id="logsNote"></p>
+      </section>
+
+      <!-- 06 BBS (In-site Message Board with Hidden Persistent ID) -->
+      <section class="panel" id="bbs">
+        <div class="section-tag" id="bbsTag">// 06 — TERMINAL BBS</div>
+        <h2 id="bbsHeading">Message Board</h2>
+        <div class="bbs-form-box" id="bbsFormBox">
+          <div class="bbs-id-bar">
+            <span>STATUS: <span class="bbs-id-badge" id="bbsMyIdBadge">初回書き込み時に固定IDを自動発行</span></span>
+            <span>※ 名前空欄で匿名投稿可</span>
+          </div>
+          <form id="bbsForm">
+            <div class="bbs-row">
+              <input type="text" id="bbsNameInput" maxlength="20" placeholder="名前（空欄なら「名無しさん」になります）">
+            </div>
+            <textarea class="bbs-textarea" id="bbsMsgInput" maxlength="300" placeholder="ここにメッセージを入力（300文字まで）..." required></textarea>
+            <div class="bbs-actions">
+              <span class="bbs-status" id="bbsStatus">連投防止のため投稿間隔は60秒です。</span>
+              <button type="submit" class="bbs-submit" id="bbsSubmitBtn">書き込む</button>
+            </div>
+          </form>
+        </div>
+        <div class="bbs-list" id="bbsList">
+          <div class="gallery-note">書き込みを読み込み中...</div>
+        </div>
+        <p class="gallery-note" id="bbsNote"></p>
       </section>
     </main>
   </div>
@@ -335,6 +384,271 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       .catch(() => displayVisitorNumber(localCount));
   })();
 
+  // --- BBS Hidden ID & Anti-Spam System ---
+  const BBS_SEED_KEY = 'neon_bbs_secret_seed';
+  const BBS_UID_KEY = 'neon_bbs_assigned_uid';
+  const BBS_NAME_KEY = 'neon_bbs_saved_name';
+  const BBS_LAST_POST_KEY = 'neon_bbs_last_post_ts';
+  const BBS_DAILY_KEY = 'neon_bbs_daily_count';
+  const BBS_STORAGE_URL = 'https://jsonblob.com/api/jsonBlob';
+  const BBS_BLOB_ID_KEY = 'neon_bbs_shared_blob_id';
+  // Fixed shared blob ID so all visitors see the same board
+  const DEFAULT_BLOB_ID = '019ad3b0-8c4a-7f1e-9b2d-4e8a1c6f3092';
+
+  function getCookie(name){
+    const m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+
+  function setLongCookie(name, val){
+    document.cookie = `${name}=${encodeURIComponent(val)}; max-age=315360000; path=/; SameSite=Lax`;
+  }
+
+  async function sha256Short(text){
+    const data = new TextEncoder().encode(text);
+    const hashBuf = await crypto.subtle.digest('SHA-256', data);
+    const arr = Array.from(new Uint8Array(hashBuf));
+    return arr.slice(0, 4).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function getExistingBbsUid(){
+    let uid = '';
+    try { uid = localStorage.getItem(BBS_UID_KEY) || ''; } catch(e) {}
+    if (!uid) uid = getCookie(BBS_UID_KEY);
+    return uid;
+  }
+
+  async function getOrCreateBbsUid(){
+    let existing = getExistingBbsUid();
+    if (existing) {
+      // Re-sync both storages so clearing one doesn't mint a new ID
+      try { localStorage.setItem(BBS_UID_KEY, existing); } catch(e) {}
+      setLongCookie(BBS_UID_KEY, existing);
+      return existing;
+    }
+
+    // First-time writer: generate permanent hidden seed & hash ID
+    let seed = '';
+    try { seed = localStorage.getItem(BBS_SEED_KEY) || ''; } catch(e) {}
+    if (!seed) {
+      const rnd = new Uint8Array(16);
+      crypto.getRandomValues(rnd);
+      seed = Array.from(rnd).map(b => b.toString(16).padStart(2, '0')).join('') + ':' + navigator.userAgent.length;
+      try { localStorage.setItem(BBS_SEED_KEY, seed); } catch(e) {}
+    }
+
+    const uid = await sha256Short('NEON_ARCHIVE_SALT_2026:' + seed);
+    try { localStorage.setItem(BBS_UID_KEY, uid); } catch(e) {}
+    setLongCookie(BBS_UID_KEY, uid);
+    return uid;
+  }
+
+  function updateBbsIdentityUI(){
+    const uid = getExistingBbsUid();
+    const badge = document.getElementById('bbsMyIdBadge');
+    const nameInput = document.getElementById('bbsNameInput');
+    if (uid) {
+      badge.textContent = '割り当て済み ID:' + uid;
+    } else {
+      badge.textContent = '初回書き込み時に固定IDを自動発行';
+    }
+    try {
+      const savedName = localStorage.getItem(BBS_NAME_KEY);
+      if (savedName && !nameInput.value) nameInput.value = savedName;
+    } catch(e) {}
+  }
+
+  function formatJstTimestamp(){
+    try {
+      return new Intl.DateTimeFormat('ja-JP', {
+        timeZone: 'Asia/Tokyo',
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+      }).format(new Date());
+    } catch(e) {
+      const d = new Date();
+      return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
+    }
+  }
+
+  let currentBlobId = DEFAULT_BLOB_ID;
+
+  function renderBbsPosts(posts){
+    const list = document.getElementById('bbsList');
+    list.innerHTML = '';
+    if (!posts || posts.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'gallery-note';
+      empty.textContent = 'まだ書き込みはありません。最初のメッセージを残してみてください。';
+      list.appendChild(empty);
+      return;
+    }
+
+    posts.forEach((post, index) => {
+      const card = document.createElement('div');
+      card.className = 'bbs-post';
+
+      const head = document.createElement('div');
+      head.className = 'bbs-post-head';
+
+      const left = document.createElement('div');
+      const numSpan = document.createElement('span');
+      numSpan.style.color = 'var(--muted)';
+      numSpan.style.marginRight = '6px';
+      numSpan.textContent = `#${posts.length - index}`;
+
+      const nameSpan = document.createElement('span');
+      const isAnon = !post.name || post.name === '名無しさん';
+      nameSpan.className = 'bbs-author' + (isAnon ? ' anon' : '');
+      nameSpan.textContent = isAnon ? '名無しさん' : post.name;
+
+      const idSpan = document.createElement('span');
+      idSpan.className = 'bbs-uid';
+      idSpan.textContent = 'ID:' + (post.uid || 'unknown');
+
+      left.append(numSpan, nameSpan, idSpan);
+
+      const timeSpan = document.createElement('span');
+      timeSpan.className = 'bbs-time';
+      timeSpan.textContent = post.time || '';
+
+      head.append(left, timeSpan);
+
+      const body = document.createElement('div');
+      body.className = 'bbs-msg';
+      body.textContent = post.text || '';
+
+      card.append(head, body);
+      list.appendChild(card);
+    });
+  }
+
+  async function fetchBbsPosts(){
+    try {
+      const res = await fetch(`${BBS_STORAGE_URL}/${currentBlobId}?t=${Date.now()}`, {
+        headers: { 'Accept': 'application/json' }
+      });
+      if (res.status === 404) {
+        // Initialize storage if not yet created
+        await fetch(BBS_STORAGE_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ posts: [] })
+        }).then(r => {
+          const loc = r.headers.get('Location') || '';
+          const newId = loc.split('/').pop();
+          if (newId) currentBlobId = newId;
+        }).catch(() => {});
+        renderBbsPosts([]);
+        return [];
+      }
+      if (!res.ok) throw new Error();
+      const data = await res.json();
+      const posts = Array.isArray(data.posts) ? data.posts : [];
+      renderBbsPosts(posts);
+      return posts;
+    } catch(e) {
+      // Fallback to localStorage cache if network blocked
+      let localPosts = [];
+      try { localPosts = JSON.parse(localStorage.getItem('neon_bbs_local_cache') || '[]'); } catch(err) {}
+      renderBbsPosts(localPosts);
+      return localPosts;
+    }
+  }
+
+  function initBbs(){
+    updateBbsIdentityUI();
+    fetchBbsPosts();
+
+    const form = document.getElementById('bbsForm');
+    const nameInput = document.getElementById('bbsNameInput');
+    const msgInput = document.getElementById('bbsMsgInput');
+    const statusEl = document.getElementById('bbsStatus');
+    const submitBtn = document.getElementById('bbsSubmitBtn');
+
+    form.onsubmit = async function(e){
+      e.preventDefault();
+      const text = msgInput.value.trim();
+      if (!text) return;
+
+      // 1. Cooldown check (60 seconds anti-spam)
+      const now = Date.now();
+      let lastTs = 0;
+      try { lastTs = parseInt(localStorage.getItem(BBS_LAST_POST_KEY) || '0', 10) || 0; } catch(err) {}
+      const diffSec = Math.ceil((60000 - (now - lastTs)) / 1000);
+      if (diffSec > 0) {
+        statusEl.style.color = 'var(--pink)';
+        statusEl.textContent = `連投制限中: あと ${diffSec} 秒待ってから書き込んでください。`;
+        return;
+      }
+
+      // 2. Daily post cap per device (max 15 posts/day to prevent flooding)
+      const todayKey = new Date().toISOString().slice(0, 10);
+      let daily = { date: todayKey, count: 0 };
+      try {
+        const savedDaily = JSON.parse(localStorage.getItem(BBS_DAILY_KEY) || '{}');
+        if (savedDaily.date === todayKey) daily = savedDaily;
+      } catch(err) {}
+      if (daily.count >= 15) {
+        statusEl.style.color = 'var(--pink)';
+        statusEl.textContent = '1日の書き込み上限（15件）に達しました。また明日書き込んでください。';
+        return;
+      }
+
+      submitBtn.disabled = true;
+      statusEl.style.color = 'var(--cyan)';
+      statusEl.textContent = 'ID確認・送信中...';
+
+      try {
+        // Assign permanent hidden ID on first write (or reuse existing)
+        const uid = await getOrCreateBbsUid();
+        updateBbsIdentityUI();
+
+        const rawName = nameInput.value.trim();
+        const displayName = rawName ? rawName.slice(0, 20) : '名無しさん';
+        try {
+          if (rawName) localStorage.setItem(BBS_NAME_KEY, displayName);
+          else localStorage.removeItem(BBS_NAME_KEY);
+        } catch(err) {}
+
+        const newPost = {
+          name: displayName,
+          uid: uid,
+          time: formatJstTimestamp(),
+          text: text.slice(0, 300)
+        };
+
+        const latestPosts = await fetchBbsPosts();
+        const updatedPosts = [newPost, ...latestPosts].slice(0, 100); // Keep latest 100 posts
+
+        const putRes = await fetch(`${BBS_STORAGE_URL}/${currentBlobId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ posts: updatedPosts })
+        });
+
+        if (!putRes.ok) throw new Error('保存エラー');
+
+        try {
+          localStorage.setItem('neon_bbs_local_cache', JSON.stringify(updatedPosts));
+          localStorage.setItem(BBS_LAST_POST_KEY, String(Date.now()));
+          daily.count += 1;
+          localStorage.setItem(BBS_DAILY_KEY, JSON.stringify(daily));
+        } catch(err) {}
+
+        msgInput.value = '';
+        renderBbsPosts(updatedPosts);
+        statusEl.style.color = 'var(--lime)';
+        statusEl.textContent = `✔ 書き込み完了！(あなたのID: ${uid})`;
+      } catch(err) {
+        statusEl.style.color = 'var(--pink)';
+        statusEl.textContent = '送信に失敗しました。時間をおいて再度お試しください。';
+      } finally {
+        submitBtn.disabled = false;
+      }
+    };
+  }
+
   const modal = document.getElementById('modal');
   const modalCode = document.getElementById('modalCode');
   const modalTitle = document.getElementById('modalTitle');
@@ -371,7 +685,19 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       document.getElementById('metaFooter').textContent = data.meta.footer || '';
     }
 
-    // Maintenance Mode Handling (off / banner / lock)
+    // BBS settings from data.json
+    const bbsConf = data.bbs || { enabled: true, heading: 'Message Board', note: '初回書き込み時に端末固有の固定IDが裏側で割り当てられます。' };
+    const navBbsBtn = document.getElementById('navBbsBtn');
+    if (bbsConf.enabled === false) {
+      navBbsBtn.style.display = 'none';
+    } else {
+      navBbsBtn.style.display = 'block';
+      document.getElementById('bbsHeading').textContent = bbsConf.heading || 'Message Board';
+      document.getElementById('bbsNote').textContent = bbsConf.note || '';
+      if (bbsConf.blobId) currentBlobId = bbsConf.blobId;
+    }
+
+    // Maintenance Mode Handling
     const maint = data.maintenance || { mode: 'off' };
     const mode = maint.mode || 'off';
     const bannerEl = document.getElementById('maintBanner');
@@ -582,7 +908,7 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       heading: 'Activity & Updates',
       note: '管理画面の「05 // LOGS」から更新履歴や一言メモを追加できます。',
       items: [
-        { date: '2026.11.29', tag: 'SYSTEM', text: 'NEON//ARCHIVE v0.05 — メンテナンスモード機能を追加。' }
+        { date: '2026.11.29', tag: 'SYSTEM', text: 'NEON//ARCHIVE v0.06 — サイト内掲示板 (06 BBS) と固定IDシステムを追加。' }
       ]
     };
     document.getElementById('logsTag').textContent = logsData.tag || '';
@@ -614,10 +940,14 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       if (!res.ok) throw new Error('Failed to load data.json');
       return res.json();
     })
-    .then(renderData)
+    .then(data => {
+      renderData(data);
+      initBbs();
+    })
     .catch(err => {
       console.error(err);
       document.getElementById('aboutDesc').textContent = 'data.json の読み込みに失敗しました。';
+      initBbs();
     });
 })();
 </script>
