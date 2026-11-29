@@ -1,10 +1,10 @@
 {
   "maintenance": {
-    "mode": "banner",
+    "mode": "off",
     "title": "UNDER MAINTENANCE",
     "message": "現在システムメンテナンスのため、一部機能を調整しています。",
-    "eta": "数十分程度",
-    "showLinks": false
+    "eta": "",
+    "showLinks": true
   },
   "meta": {
     "version": "NEON//ARCHIVE v.0.56.5",
