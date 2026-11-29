@@ -30,24 +30,20 @@ body{margin:0;background:radial-gradient(ellipse at 50% -15%,var(--glow) 0%,var(
 body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:10;background:repeating-linear-gradient(to bottom,transparent 0 3px,rgba(0,0,0,.16) 4px);opacity:.28}
 a{color:var(--cyan)}
 
-/* Weather Ambient Canvas Layer */
 #weatherCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.85}
 .wrap,.maint-banner{position:relative;z-index:1}
 
-/* Weather Theme Shifts (Keeping Neon Cyber Vibe) */
 body.weather-clear-day{--glow:#183c52;--bg:#070d16}
 body.weather-clear-night{--glow:#13283d;--bg:#060911}
 body.weather-cloudy{--glow:#1d2736;--bg:#080b11}
 body.weather-rain{--glow:#0e2538;--bg:#050910}
 body.weather-snow{--glow:#1c3547;--bg:#080e17}
 
-/* Maintenance Top Banner */
 .maint-banner{display:none;background:linear-gradient(90deg,#2a0b1e,#1a0a18);border-bottom:1px solid var(--pink);color:#ffd6f4;padding:10px 14px;font-size:11px;text-align:center;letter-spacing:.06em;line-height:1.6}
 .maint-banner.active{display:block}
 .maint-banner b{color:var(--pink);margin-right:6px;letter-spacing:.12em}
 .maint-banner .eta{color:var(--lime);margin-left:8px}
 
-/* Maintenance Full Lock Screen */
 .maint-lock{display:none;margin:26px auto 0;border:1px solid var(--pink);background:linear-gradient(145deg,#140c1aee,#090c15ee);border-radius:8px;padding:clamp(22px,5vw,36px);text-align:center;box-shadow:0 0 32px #ff4fd81a}
 .maint-lock.active{display:block;animation:appear .25s ease}
 .maint-lock h2{color:var(--pink);font-size:clamp(20px,5vw,26px);margin:10px 0 14px;letter-spacing:.06em}
@@ -61,7 +57,7 @@ body.weather-snow{--glow:#1c3547;--bg:#080e17}
 .topline{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px;color:var(--muted);font-size:11px;letter-spacing:.12em}
 .status{color:var(--lime)}
 .status.maint{color:var(--pink)}
-.hero{padding:38px 0 28px;text-align:center}
+.hero{padding:38px 0 24px;text-align:center}
 .kicker{font-size:11px;color:var(--lime);letter-spacing:.25em}
 h1{font-size:clamp(35px,9vw,72px);line-height:1;margin:16px 0 12px;letter-spacing:-.07em;color:var(--cyan);text-shadow:0 0 8px #53f3ff88,0 0 28px #53f3ff44}
 .subtitle{font-size:12px;color:var(--muted);letter-spacing:.12em}
@@ -70,7 +66,6 @@ h1{font-size:clamp(35px,9vw,72px);line-height:1;margin:16px 0 12px;letter-spacin
 #clock{display:block;margin:7px 0 3px;font-size:clamp(30px,8vw,42px);font-weight:700;letter-spacing:.08em;color:var(--lime);font-variant-numeric:tabular-nums;text-shadow:0 0 12px #c5ff6680}
 #date{font-size:11px;color:var(--cyan);letter-spacing:.08em}
 
-/* Status Badges under Clock (Visitor + Local Weather) */
 .hero-badges{margin:12px auto 0;max-width:440px;display:flex;flex-direction:column;gap:7px;align-items:center}
 .visitor-badge,.weather-badge{width:100%;max-width:360px;padding:8px 14px;border:1px solid var(--line);background:#08121dd9;backdrop-filter:blur(4px);border-radius:6px;font-size:11px;color:#b8c8d5;letter-spacing:.06em;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
 .visitor-num{color:var(--pink);font-weight:700;font-size:13px;letter-spacing:.12em;text-shadow:0 0 10px #ff4fd866;font-variant-numeric:tabular-nums}
@@ -78,6 +73,15 @@ h1{font-size:clamp(35px,9vw,72px);line-height:1;margin:16px 0 12px;letter-spacin
 .weather-badge{font-size:10px;color:var(--muted);letter-spacing:.1em}
 .weather-badge b{color:var(--cyan);font-weight:700}
 .weather-badge .w-temp{color:var(--lime)}
+
+/* Cat Room Portal Gate */
+.cat-portal{width:100%;max-width:360px;padding:10px 14px;border:1px solid #3a2645;background:linear-gradient(135deg,#110c1cd9,#081320d9);backdrop-filter:blur(4px);border-radius:6px;text-decoration:none;display:flex;justify-content:space-between;align-items:center;gap:8px;transition:.2s}
+.cat-portal:hover{border-color:var(--pink);box-shadow:0 0 18px #ff4fd826;transform:translateY(-1px)}
+.cat-portal-left{display:flex;align-items:center;gap:9px;text-align:left}
+.cat-portal-icon{font-size:16px;filter:drop-shadow(0 0 6px #ff4fd888)}
+.cat-portal-title{font-size:11px;font-weight:700;color:var(--white);letter-spacing:.06em}
+.cat-portal-sub{font-size:9px;color:var(--pink);letter-spacing:.1em;margin-top:2px}
+.cat-portal-arrow{color:var(--cyan);font-size:12px}
 
 nav{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:22px 0 20px}
 nav button{font:inherit;font-size:11px;letter-spacing:.06em;padding:13px 4px;color:var(--muted);background:#0b1420e6;border:1px solid var(--line);border-radius:5px;cursor:pointer;transition:.2s}
@@ -93,7 +97,6 @@ p{font-family:system-ui,sans-serif;color:#b8c8d5;line-height:1.8;font-size:14px}
 .info b{display:block;color:var(--lime);font-size:10px;margin-bottom:7px}
 .info span{font-size:12px;color:#c5d4df;word-break:break-word}
 
-/* Now Playing Widget */
 .np-card{margin-top:18px;padding:14px 16px;border:1px solid #244a5e;background:linear-gradient(135deg,#081420,#0b101d);border-radius:6px;display:flex;justify-content:space-between;align-items:center;gap:12px;text-decoration:none;color:var(--white);transition:.2s}
 .np-card:hover{border-color:var(--lime);box-shadow:0 0 18px #c5ff6618}
 .np-left{display:flex;align-items:center;gap:12px;min-width:0}
@@ -109,7 +112,6 @@ p{font-family:system-ui,sans-serif;color:#b8c8d5;line-height:1.8;font-size:14px}
 .np-artist{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .np-arrow{color:var(--cyan);font-size:12px;flex-shrink:0}
 
-/* Links */
 .link-list{display:grid;gap:10px}
 .link-item{display:flex;justify-content:space-between;align-items:center;padding:13px 14px;border:1px solid var(--line);border-radius:5px;background:#08111b;text-decoration:none;color:var(--white);font-size:12px;transition:.2s}
 .link-item:hover{border-color:var(--pink);color:var(--pink)}
@@ -117,7 +119,6 @@ p{font-family:system-ui,sans-serif;color:#b8c8d5;line-height:1.8;font-size:14px}
 .link-icon-img{width:22px;height:22px;border-radius:4px;object-fit:cover;border:1px solid #244a5e;flex-shrink:0;background:#050a10}
 .link-icon-text{display:inline-flex;align-items:center;justify-content:center;width:22px;text-align:center;flex-shrink:0}
 
-/* Gallery */
 .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .art{position:relative;min-height:155px;border:1px solid var(--line);border-radius:6px;overflow:hidden;cursor:pointer;background:#101a2a;transition:.2s}
 .art:hover{border-color:var(--cyan);box-shadow:0 0 16px #53f3ff22}
@@ -132,7 +133,6 @@ p{font-family:system-ui,sans-serif;color:#b8c8d5;line-height:1.8;font-size:14px}
 .art small{position:absolute;right:10px;top:9px;z-index:2;color:var(--lime);font-size:9px;background:rgba(8,11,18,.65);padding:2px 6px;border-radius:3px}
 .gallery-note{font-size:11px;color:var(--muted);margin-top:12px}
 
-/* System Logs & Long-Form Article Support */
 .log-list{display:grid;gap:10px}
 .log-item{padding:14px 15px;border:1px solid var(--line);border-left:2px solid var(--cyan);background:#08111b;border-radius:5px;transition:.2s}
 .log-item.clickable{cursor:pointer}
@@ -145,7 +145,6 @@ p{font-family:system-ui,sans-serif;color:#b8c8d5;line-height:1.8;font-size:14px}
 .log-body.clamped{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .log-more{margin-top:8px;font-size:10px;color:var(--cyan);letter-spacing:.12em}
 
-/* Extras: Daily Diagnostic & Secret Area */
 .diag-box{margin-top:16px;padding:16px;border:1px solid #244a5e;background:linear-gradient(135deg,#08131f,#0d1221);border-radius:6px}
 .diag-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .diag-btn{background:#0b1c26;border:1px solid var(--lime);color:var(--lime);padding:9px 15px;border-radius:4px;font:inherit;font-size:11px;cursor:pointer;transition:.2s}
@@ -168,7 +167,6 @@ p{font-family:system-ui,sans-serif;color:#b8c8d5;line-height:1.8;font-size:14px}
 .secret-result{margin-top:12px;padding:12px;border-left:2px solid var(--lime);background:#0b1815;color:var(--lime);font-size:12px;line-height:1.6;display:none}
 .secret-result.open{display:block;animation:appear .25s ease}
 
-/* Modal (Gallery & Article Reader) */
 .modal{display:none;position:fixed;inset:0;z-index:20;background:#02050bea;align-items:center;justify-content:center;padding:24px}
 .modal.open{display:flex}
 .modal-card{width:min(640px,100%);border:1px solid var(--cyan);border-radius:8px;padding:24px;background:#0c1420;text-align:center;box-shadow:0 0 35px #53f3ff22;max-height:90vh;overflow-y:auto}
@@ -193,10 +191,8 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
 </head>
 <body>
 
-<!-- Dynamic IP-Weather Ambient Canvas -->
 <canvas id="weatherCanvas" aria-hidden="true"></canvas>
 
-<!-- Maintenance Top Banner (Banner Mode) -->
 <div class="maint-banner" id="maintBanner" role="status">
   <b>⚠ MAINTENANCE</b>
   <span id="maintBannerMsg">現在一部コンテンツの調整中です。</span>
@@ -204,7 +200,7 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
 </div>
 
 <div class="wrap">
-  <div class="topline"><span id="metaVersion">NEON//ARCHIVE v0.08</span><span class="status" id="metaStatus">● SYSTEM ONLINE</span></div>
+  <div class="topline"><span id="metaVersion">NEON//ARCHIVE v0.09</span><span class="status" id="metaStatus">● SYSTEM ONLINE</span></div>
   <header class="hero">
     <div class="kicker" id="metaKicker">PERSONAL WEB TERMINAL</div>
     <h1 id="metaTitle">NEON//ARCHIVE</h1>
@@ -229,10 +225,19 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
         <span>·</span>
         <span id="weatherCond">SYNCING</span>
       </div>
+      <a class="cat-portal" id="catPortalBtn" href="./cat.html">
+        <span class="cat-portal-left">
+          <span class="cat-portal-icon">🐱</span>
+          <span>
+            <div class="cat-portal-title" id="catPortalTitle">ENTER CAT ROOM // サイバー猫に会う</div>
+            <div class="cat-portal-sub">SHARED PET TERMINAL · みんなで餌やり＆お世話</div>
+          </span>
+        </span>
+        <span class="cat-portal-arrow">↗</span>
+      </a>
     </div>
   </header>
 
-  <!-- Maintenance Full Lock View (Lock Mode) -->
   <section class="maint-lock" id="maintLock" aria-label="メンテナンスのお知らせ">
     <div class="section-tag">// 503 — SYSTEM MAINTENANCE</div>
     <h2 id="maintLockTitle">UNDER MAINTENANCE</h2>
@@ -241,7 +246,6 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
     <div class="maint-links" id="maintLockLinks"></div>
   </section>
 
-  <!-- Normal Content Area -->
   <div id="normalContent">
     <nav aria-label="メインメニュー">
       <button class="active" data-panel="about">01 ABOUT</button>
@@ -291,7 +295,6 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
           <div class="info"><b>SECRET AREA</b><span id="secretStatus">LOCKED</span></div>
         </div>
 
-        <!-- Daily Terminal Diagnostic (1/day Fortune) -->
         <div class="diag-box">
           <div class="diag-head">
             <div>
@@ -310,7 +313,6 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
           </div>
         </div>
 
-        <!-- Secret Passcode -->
         <div class="secret-box">
           <div class="section-tag">// PASSCODE AUTHENTICATION</div>
           <form class="secret-form" id="secretForm">
@@ -334,7 +336,6 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
   <footer id="metaFooter">© 2026 NEON//ARCHIVE — BUILT IN THE DARK</footer>
 </div>
 
-<!-- Shared Modal for Gallery & Long-Form Logs -->
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-card">
     <div class="section-tag" id="modalCode">// PREVIEW</div>
@@ -368,7 +369,6 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
   updateClock();
   window.setInterval(updateClock,1000);
 
-  // --- IP Geolocation & Live Weather Reactive Background ---
   window.NEON_ENV = { city: '', weather: 'clear', temp: null, isDay: false, label: 'CLEAR' };
 
   (function initWeatherBackground(){
@@ -383,7 +383,7 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
     resize();
     window.addEventListener('resize', resize);
 
-    let mode = 'clear'; // 'clear' | 'cloudy' | 'rain' | 'snow' | 'storm'
+    let mode = 'clear';
     let particles = [];
     let flashAlpha = 0;
 
@@ -394,38 +394,27 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       for (let i = 0; i < count; i++) {
         if (type === 'rain' || type === 'storm') {
           particles.push({
-            x: Math.random() * W,
-            y: Math.random() * H,
-            len: 12 + Math.random() * 18,
-            vy: 9 + Math.random() * 7,
-            vx: -1.6 - Math.random() * 0.8,
-            alpha: 0.14 + Math.random() * 0.24
+            x: Math.random() * W, y: Math.random() * H,
+            len: 12 + Math.random() * 18, vy: 9 + Math.random() * 7,
+            vx: -1.6 - Math.random() * 0.8, alpha: 0.14 + Math.random() * 0.24
           });
         } else if (type === 'snow') {
           particles.push({
-            x: Math.random() * W,
-            y: Math.random() * H,
-            r: 1.2 + Math.random() * 2.6,
-            vy: 0.55 + Math.random() * 1.1,
-            phase: Math.random() * Math.PI * 2,
-            alpha: 0.25 + Math.random() * 0.45
+            x: Math.random() * W, y: Math.random() * H,
+            r: 1.2 + Math.random() * 2.6, vy: 0.55 + Math.random() * 1.1,
+            phase: Math.random() * Math.PI * 2, alpha: 0.25 + Math.random() * 0.45
           });
         } else if (type === 'cloudy') {
           particles.push({
-            x: Math.random() * W,
-            y: Math.random() * (H * 0.65),
-            r: 90 + Math.random() * 150,
-            vx: 0.12 + Math.random() * 0.2,
+            x: Math.random() * W, y: Math.random() * (H * 0.65),
+            r: 90 + Math.random() * 150, vx: 0.12 + Math.random() * 0.2,
             alpha: 0.025 + Math.random() * 0.03
           });
         } else {
           particles.push({
-            x: Math.random() * W,
-            y: Math.random() * H,
-            r: 0.8 + Math.random() * 1.7,
-            phase: Math.random() * Math.PI * 2,
-            speed: 0.012 + Math.random() * 0.02,
-            tint: Math.random() > 0.25 ? '83,243,255' : '197,255,102'
+            x: Math.random() * W, y: Math.random() * H,
+            r: 0.8 + Math.random() * 1.7, phase: Math.random() * Math.PI * 2,
+            speed: 0.012 + Math.random() * 0.02, tint: Math.random() > 0.25 ? '83,243,255' : '197,255,102'
           });
         }
       }
@@ -435,7 +424,6 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
 
     function tick(){
       ctx.clearRect(0, 0, W, H);
-
       if (mode === 'storm') {
         if (flashAlpha > 0) {
           ctx.fillStyle = `rgba(180, 235, 255, ${flashAlpha})`;
@@ -456,8 +444,7 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
           ctx.moveTo(p.x, p.y);
           ctx.lineTo(p.x + p.vx * 1.8, p.y + p.len);
           ctx.stroke();
-          p.x += p.vx;
-          p.y += p.vy;
+          p.x += p.vx; p.y += p.vy;
           if (p.y > H) { p.y = -20; p.x = Math.random() * (W + 80); }
           if (p.x < -40) p.x = W + 20;
         } else if (mode === 'snow') {
@@ -466,9 +453,7 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
           p.y += p.vy;
           if (p.y > H + 10) { p.y = -10; p.x = Math.random() * W; }
           ctx.fillStyle = `rgba(218, 248, 255, ${p.alpha})`;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
         } else if (mode === 'cloudy') {
           p.x += p.vx;
           if (p.x - p.r > W) p.x = -p.r;
@@ -476,16 +461,12 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
           grad.addColorStop(0, `rgba(130, 175, 210, ${p.alpha})`);
           grad.addColorStop(1, 'rgba(130, 175, 210, 0)');
           ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
         } else {
           p.phase += p.speed;
           const a = 0.12 + (Math.sin(p.phase) + 1) * 0.22;
           ctx.fillStyle = `rgba(${p.tint}, ${a.toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
         }
       }
       requestAnimationFrame(tick);
@@ -493,21 +474,11 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
     requestAnimationFrame(tick);
 
     function mapWmoWeather(code, isDay){
-      if (code === 0 || code === 1) {
-        return { type: 'clear', label: isDay ? 'CLEAR SKY' : 'CLEAR NIGHT', cls: isDay ? 'weather-clear-day' : 'weather-clear-night' };
-      }
-      if (code === 2 || code === 3 || code === 45 || code === 48) {
-        return { type: 'cloudy', label: code >= 45 ? 'FOG / MIST' : 'CLOUDY', cls: 'weather-cloudy' };
-      }
-      if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
-        return { type: 'snow', label: 'SNOWFALL', cls: 'weather-snow' };
-      }
-      if (code >= 95) {
-        return { type: 'storm', label: 'THUNDERSTORM', cls: 'weather-rain' };
-      }
-      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
-        return { type: 'rain', label: 'RAINY', cls: 'weather-rain' };
-      }
+      if (code === 0 || code === 1) return { type: 'clear', label: isDay ? 'CLEAR SKY' : 'CLEAR NIGHT', cls: isDay ? 'weather-clear-day' : 'weather-clear-night' };
+      if (code === 2 || code === 3 || code === 45 || code === 48) return { type: 'cloudy', label: code >= 45 ? 'FOG / MIST' : 'CLOUDY', cls: 'weather-cloudy' };
+      if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { type: 'snow', label: 'SNOWFALL', cls: 'weather-snow' };
+      if (code >= 95) return { type: 'storm', label: 'THUNDERSTORM', cls: 'weather-rain' };
+      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return { type: 'rain', label: 'RAINY', cls: 'weather-rain' };
       return { type: 'clear', label: 'AMBIENT', cls: isDay ? 'weather-clear-day' : 'weather-clear-night' };
     }
 
@@ -552,13 +523,7 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
         document.body.classList.add(mapped.cls);
         buildParticles(mapped.type);
 
-        window.NEON_ENV = {
-          city: cityUpper,
-          weather: mapped.type,
-          temp: tempRounded,
-          isDay: cur.is_day === 1,
-          label: mapped.label
-        };
+        window.NEON_ENV = { city: cityUpper, weather: mapped.type, temp: tempRounded, isDay: cur.is_day === 1, label: mapped.label };
 
         const badge = document.getElementById('weatherBadge');
         document.getElementById('weatherCity').textContent = cityUpper;
@@ -623,7 +588,6 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       .catch(() => displayVisitorNumber(localCount));
   })();
 
-  // --- Daily Diagnostic (1/day Fortune) ---
   (function initDailyDiagnostic(){
     const RANKS = ['S+ // OVERDRIVE', 'S // OPTIMAL', 'A // STABLE', 'A- // CLEAR', 'B+ // CHILL', 'B // NORMAL'];
     const COLORS = ['NEON CYAN', 'CYBER PINK', 'ACID LIME', 'DEEP INDIGO', 'ELECTRIC VIOLET', 'CHROME SILVER', 'MIDNIGHT BLUE'];
@@ -638,19 +602,13 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
     ];
 
     function getJstDateKey(){
-      try {
-        return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo' }).format(new Date());
-      } catch(e) {
-        return new Date().toISOString().slice(0, 10);
-      }
+      try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo' }).format(new Date()); }
+      catch(e) { return new Date().toISOString().slice(0, 10); }
     }
 
     function hashString(str){
       let h = 2166136261;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
+      for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
       return h >>> 0;
     }
 
@@ -671,29 +629,23 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
     const today = getJstDateKey();
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      if (saved && saved.date === today && saved.seed) {
-        showResult(saved.seed);
-      }
+      if (saved && saved.date === today && saved.seed) showResult(saved.seed);
     } catch(e) {}
 
     btn.addEventListener('click', () => {
       let seed = '';
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-        if (saved && saved.date === today && saved.seed) {
-          seed = saved.seed;
-        } else {
+        if (saved && saved.date === today && saved.seed) { seed = saved.seed; }
+        else {
           seed = today + ':' + Math.random().toString(36).slice(2);
           localStorage.setItem(STORAGE_KEY, JSON.stringify({ date: today, seed }));
         }
-      } catch(e) {
-        seed = today + ':fallback';
-      }
+      } catch(e) { seed = today + ':fallback'; }
       showResult(seed);
     });
   })();
 
-  // --- Shared Modal (Gallery Image OR Long-Form Log Article) ---
   const modal = document.getElementById('modal');
   const modalCode = document.getElementById('modalCode');
   const modalTitle = document.getElementById('modalTitle');
@@ -766,7 +718,15 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       document.getElementById('metaFooter').textContent = data.meta.footer || '';
     }
 
-    // Maintenance Mode Handling (off / banner / lock)
+    if (data.cat) {
+      const portal = document.getElementById('catPortalBtn');
+      if (data.cat.enabled === false) portal.style.display = 'none';
+      else {
+        portal.style.display = 'flex';
+        if (data.cat.portalTitle) document.getElementById('catPortalTitle').textContent = data.cat.portalTitle;
+      }
+    }
+
     const maint = data.maintenance || { mode: 'off' };
     const mode = maint.mode || 'off';
     const bannerEl = document.getElementById('maintBanner');
@@ -793,21 +753,15 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       document.getElementById('maintLockTitle').textContent = maint.title || 'UNDER MAINTENANCE';
       document.getElementById('maintLockMsg').textContent = maint.message || '現在システムメンテナンスのため、一時的に公開を停止しています。';
       const etaBox = document.getElementById('maintLockEta');
-      if (maint.eta) {
-        etaBox.style.display = 'inline-block';
-        etaBox.textContent = 'ESTIMATED RESUME // ' + maint.eta;
-      } else {
-        etaBox.style.display = 'none';
-      }
+      if (maint.eta) { etaBox.style.display = 'inline-block'; etaBox.textContent = 'ESTIMATED RESUME // ' + maint.eta; }
+      else etaBox.style.display = 'none';
       const lockLinks = document.getElementById('maintLockLinks');
       lockLinks.innerHTML = '';
       if (maint.showLinks && data.links && Array.isArray(data.links.items)) {
         data.links.items.forEach(item => {
           if (!item.url || item.url === '#') return;
           const a = document.createElement('a');
-          a.href = item.url;
-          a.target = '_blank';
-          a.rel = 'noopener noreferrer';
+          a.href = item.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
           a.textContent = (item.label || 'LINK') + ' ↗';
           lockLinks.appendChild(a);
         });
@@ -823,10 +777,8 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       (data.about.items || []).forEach(item => {
         const div = document.createElement('div');
         div.className = 'info';
-        const b = document.createElement('b');
-        b.textContent = item.label || '';
-        const span = document.createElement('span');
-        span.textContent = item.value || '';
+        const b = document.createElement('b'); b.textContent = item.label || '';
+        const span = document.createElement('span'); span.textContent = item.value || '';
         div.append(b, span);
         grid.appendChild(div);
       });
@@ -841,14 +793,8 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       const hasUrl = data.nowPlaying.url && data.nowPlaying.url !== '#';
       npCard.href = hasUrl ? data.nowPlaying.url : '#';
       document.getElementById('npArrow').style.display = hasUrl ? 'inline' : 'none';
-      if (hasUrl) {
-        npCard.target = '_blank';
-        npCard.rel = 'noopener noreferrer';
-        npCard.onclick = null;
-      } else {
-        npCard.removeAttribute('target');
-        npCard.onclick = e => e.preventDefault();
-      }
+      if (hasUrl) { npCard.target = '_blank'; npCard.rel = 'noopener noreferrer'; npCard.onclick = null; }
+      else { npCard.removeAttribute('target'); npCard.onclick = e => e.preventDefault(); }
     } else {
       npCard.style.display = 'none';
     }
@@ -864,12 +810,8 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
         a.className = 'link-item';
         const isPlaceholder = !item.url || item.url === '#';
         a.href = isPlaceholder ? '#' : item.url;
-        if (!isPlaceholder) {
-          a.target = '_blank';
-          a.rel = 'noopener noreferrer';
-        } else {
-          a.addEventListener('click', e => e.preventDefault());
-        }
+        if (!isPlaceholder) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+        else a.addEventListener('click', e => e.preventDefault());
 
         const left = document.createElement('span');
         left.className = 'link-left';
@@ -877,8 +819,7 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
         if (item.iconImage) {
           const img = document.createElement('img');
           img.className = 'link-icon-img';
-          img.src = item.iconImage;
-          img.alt = '';
+          img.src = item.iconImage; img.alt = '';
           img.onerror = () => {
             img.remove();
             if (item.icon) {
@@ -916,25 +857,18 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       (data.gallery.items || []).forEach(item => {
         const card = document.createElement('div');
         card.className = 'art' + (item.image ? '' : ' no-img');
-        card.tabIndex = 0;
-        card.setAttribute('role', 'button');
+        card.tabIndex = 0; card.setAttribute('role', 'button');
         if (item.image) {
           const img = document.createElement('img');
-          img.src = item.image;
-          img.alt = item.title || 'Gallery item';
-          img.loading = 'lazy';
+          img.src = item.image; img.alt = item.title || 'Gallery item'; img.loading = 'lazy';
           img.onerror = () => { img.remove(); card.classList.add('no-img'); };
           card.appendChild(img);
         }
-        const small = document.createElement('small');
-        small.textContent = item.code || '';
-        const span = document.createElement('span');
-        span.textContent = item.title || '';
+        const small = document.createElement('small'); small.textContent = item.code || '';
+        const span = document.createElement('span'); span.textContent = item.title || '';
         card.append(small, span);
         card.addEventListener('click', () => openArt(item));
-        card.addEventListener('keydown', e => {
-          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openArt(item); }
-        });
+        card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openArt(item); } });
         grid.appendChild(card);
       });
     }
@@ -953,18 +887,12 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       form.onsubmit = function(e){
         e.preventDefault();
         if (secretCode && input.value.trim() === secretCode) {
-          status.textContent = 'UNLOCKED';
-          status.style.color = 'var(--lime)';
-          result.textContent = secretMessage;
-          result.style.borderLeftColor = 'var(--lime)';
-          result.style.color = 'var(--lime)';
+          status.textContent = 'UNLOCKED'; status.style.color = 'var(--lime)';
+          result.textContent = secretMessage; result.style.borderLeftColor = 'var(--lime)'; result.style.color = 'var(--lime)';
           result.classList.add('open');
         } else {
-          status.textContent = 'ACCESS DENIED';
-          status.style.color = 'var(--pink)';
-          result.textContent = 'ERROR: INVALID PASSCODE';
-          result.style.borderLeftColor = 'var(--pink)';
-          result.style.color = 'var(--pink)';
+          status.textContent = 'ACCESS DENIED'; status.style.color = 'var(--pink)';
+          result.textContent = 'ERROR: INVALID PASSCODE'; result.style.borderLeftColor = 'var(--pink)'; result.style.color = 'var(--pink)';
           result.classList.add('open');
         }
       };
@@ -976,9 +904,7 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       tag: '// 05 — SYSTEM LOGS',
       heading: 'Activity & Updates',
       note: '管理画面の「05 // LOGS」から更新履歴や長文ノートを追加できます。',
-      items: [
-        { date: '2026.11.29', tag: 'SYSTEM', title: 'NEON//ARCHIVE v0.08', text: 'アクセス地域の天気に応じた背景エフェクトを追加しました。' }
-      ]
+      items: []
     };
     document.getElementById('logsTag').textContent = logsData.tag || '';
     document.getElementById('logsHeading').textContent = logsData.heading || '';
@@ -987,26 +913,18 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       const box = document.createElement('div');
       const isLong = Boolean(item.title) || (item.text && item.text.length > 110);
       box.className = 'log-item' + (isLong ? ' clickable' : '');
-      if (isLong) {
-        box.tabIndex = 0;
-        box.setAttribute('role', 'button');
-      }
+      if (isLong) { box.tabIndex = 0; box.setAttribute('role', 'button'); }
 
       const head = document.createElement('div');
       head.className = 'log-head';
-      const d = document.createElement('span');
-      d.className = 'log-date';
-      d.textContent = item.date || '';
-      const t = document.createElement('span');
-      t.className = 'log-tag';
-      t.textContent = item.tag || 'LOG';
+      const d = document.createElement('span'); d.className = 'log-date'; d.textContent = item.date || '';
+      const t = document.createElement('span'); t.className = 'log-tag'; t.textContent = item.tag || 'LOG';
       head.append(d, t);
       box.appendChild(head);
 
       if (item.title) {
         const titleEl = document.createElement('div');
-        titleEl.className = 'log-title';
-        titleEl.textContent = item.title;
+        titleEl.className = 'log-title'; titleEl.textContent = item.title;
         box.appendChild(titleEl);
       }
 
@@ -1017,13 +935,10 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
 
       if (isLong) {
         const more = document.createElement('div');
-        more.className = 'log-more';
-        more.textContent = '[ READ FULL LOG ↗ ]';
+        more.className = 'log-more'; more.textContent = '[ READ FULL LOG ↗ ]';
         box.appendChild(more);
         box.addEventListener('click', () => openLogArticle(item));
-        box.addEventListener('keydown', e => {
-          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLogArticle(item); }
-        });
+        box.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLogArticle(item); } });
       }
 
       logList.appendChild(box);
@@ -1031,10 +946,7 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
   }
 
   fetch('./data.json?t=' + Date.now())
-    .then(res => {
-      if (!res.ok) throw new Error('Failed to load data.json');
-      return res.json();
-    })
+    .then(res => { if (!res.ok) throw new Error('Failed to load data.json'); return res.json(); })
     .then(renderData)
     .catch(err => {
       console.error(err);
