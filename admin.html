@@ -44,6 +44,7 @@ textarea{min-height:72px;resize:vertical}
 .upload-status{font-size:11px;color:var(--muted);flex:1;min-width:180px}
 .thumb-preview{width:64px;height:64px;object-fit:cover;border-radius:4px;border:1px solid var(--line);background:#04070d;display:none}
 .thumb-preview.icon-thumb{width:36px;height:36px}
+.thumb-preview.ogp-thumb{width:110px;height:58px}
 .thumb-preview.has-img{display:block}
 .deploy-status{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.6}
 .deploy-status a{color:var(--cyan)}
@@ -171,7 +172,7 @@ textarea{min-height:72px;resize:vertical}
   </section>
 
   <section>
-    <div class="sec-head"><h2>00 // META &amp; HEADER</h2></div>
+    <div class="sec-head"><h2>00 // META, HEADER &amp; SNS OGP CARD</h2></div>
     <div class="grid-2">
       <div class="field"><label>SITE TITLE (大見出し)</label><input id="meta_title"></div>
       <div class="field"><label>VERSION (左上)</label><input id="meta_version"></div>
@@ -180,6 +181,23 @@ textarea{min-height:72px;resize:vertical}
     </div>
     <div class="field"><label>SUBTITLE (タイトル下)</label><input id="meta_subtitle"></div>
     <div class="field"><label>FOOTER TEXT</label><input id="meta_footer"></div>
+
+    <div class="item-card" style="margin-top:16px;border-color:#244a5e">
+      <div class="item-top"><span>SNS SHARE CARD // OGP設定 (X・LINE等でURL共有時のサムネイル)</span></div>
+      <div class="upload-row">
+        <img class="thumb-preview ogp-thumb" id="ogpThumb" alt="OGP preview">
+        <label class="upload-btn">
+          ＋ OGPサムネイル画像を選んでアップロード
+          <input type="file" id="ogpFileInput" accept="image/*" style="display:none">
+        </label>
+        <span class="upload-status" id="ogpUploadStatus">横長画像（1200×630px推奨）をアップロードするとSNSカードに表示されます</span>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>OGP TITLE (SNSカード見出し)</label><input id="ogp_title" placeholder="NEON//ARCHIVE — Personal Terminal"></div>
+        <div class="field"><label>OGP IMAGE PATH (アップロードすると自動入力)</label><input id="ogp_image" placeholder="images/ogp.png"></div>
+      </div>
+      <div class="field"><label>OGP DESCRIPTION (SNSカード説明文)</label><input id="ogp_desc" placeholder="A small corner of the internet."></div>
+    </div>
   </section>
 
   <section>
@@ -249,40 +267,14 @@ textarea{min-height:72px;resize:vertical}
 
   <section>
     <div class="sec-head">
-      <h2>05 // SYSTEM LOGS (更新履歴・一言日記)</h2>
-      <button type="button" class="lime" id="addLogBtn">+ ログを追加</button>
+      <h2>05 // SYSTEM LOGS (更新履歴・長文ノート対応)</h2>
+      <button type="button" class="lime" id="addLogBtn">+ ログ・記事を追加</button>
     </div>
     <div class="grid-2">
       <div class="field"><label>HEADING</label><input id="logs_heading"></div>
       <div class="field"><label>NOTE (下部メモ)</label><input id="logs_note"></div>
     </div>
     <div id="logsList"></div>
-  </section>
-
-  <!-- 06 BBS Moderation -->
-  <section>
-    <div class="sec-head">
-      <h2>06 // BBS MODERATION (サイト内掲示板の管理)</h2>
-      <div class="top-actions">
-        <button type="button" id="refreshBbsAdminBtn">書き込み一覧を読込</button>
-        <button type="button" class="lime" id="createNewBbsRoomBtn">新しい専用BBS部屋を発行</button>
-      </div>
-    </div>
-    <div class="grid-2">
-      <div class="field">
-        <label>BBS DISPLAY (掲示板の表示切り替え)</label>
-        <select id="bbs_enabled">
-          <option value="true">表示する (06 BBS)</option>
-          <option value="false">非表示にする</option>
-        </select>
-      </div>
-      <div class="field"><label>HEADING (見出し)</label><input id="bbs_heading"></div>
-    </div>
-    <div class="grid-2">
-      <div class="field"><label>STORAGE ROOM ID (掲示板データID)</label><input id="bbs_blob_id" placeholder="自動設定"></div>
-      <div class="field"><label>NOTE (下部メモ)</label><input id="bbs_note"></div>
-    </div>
-    <div id="adminBbsList" style="margin-top:10px"></div>
   </section>
 
   <section>
@@ -305,8 +297,6 @@ textarea{min-height:72px;resize:vertical}
   const AUTH_KEY = 'neon_archive_gh_auth';
   const PASSKEY_KEY = 'neon_archive_passkey_cred';
   const UNLOCK_SESSION_KEY = 'neon_archive_unlocked';
-  const BBS_STORAGE_URL = 'https://jsonblob.com/api/jsonBlob';
-  const DEFAULT_BLOB_ID = '019ad3b0-8c4a-7f1e-9b2d-4e8a1c6f3092';
 
   function showToast(msg){
     const t = document.getElementById('toast');
@@ -485,27 +475,27 @@ textarea{min-height:72px;resize:vertical}
       eta: '',
       showLinks: true
     },
-    meta: { version: 'NEON//ARCHIVE v0.06', status: '● SYSTEM ONLINE', kicker: 'PERSONAL WEB TERMINAL', title: 'NEON//ARCHIVE', subtitle: 'A SMALL CORNER OF THE INTERNET.', footer: '© 2026 NEON//ARCHIVE — BUILT IN THE DARK' },
+    meta: { version: 'NEON//ARCHIVE v0.07', status: '● SYSTEM ONLINE', kicker: 'PERSONAL WEB TERMINAL', title: 'NEON//ARCHIVE', subtitle: 'A SMALL CORNER OF THE INTERNET.', footer: '© 2026 NEON//ARCHIVE — BUILT IN THE DARK' },
+    ogp: { title: 'NEON//ARCHIVE — Personal Terminal', description: 'A small corner of the internet.', image: 'images/ogp.png' },
     about: { tag: '// 01 — PROFILE', heading: 'About this archive', description: '', items: [] },
     nowPlaying: { enabled: true, label: 'NOW PLAYING // HEAVY ROTATION', title: '', artist: '', url: '' },
     links: { tag: '// 02 — OUTBOUND', heading: 'Links', note: '', items: [] },
     gallery: { tag: '// 03 — VISUAL LOG', heading: 'Gallery', note: '', items: [] },
     extras: { tag: '// 04 — SYSTEM TOYS', heading: 'Extras', note: '', secretCode: 'neon', secretMessage: '' },
-    logs: { tag: '// 05 — SYSTEM LOGS', heading: 'Activity & Updates', note: '', items: [] },
-    bbs: { enabled: true, heading: 'Message Board', blobId: DEFAULT_BLOB_ID, note: '初回書き込み時に端末固有の固定IDが裏側で割り当てられます。' }
+    logs: { tag: '// 05 — SYSTEM LOGS', heading: 'Activity & Updates', note: '', items: [] }
   };
 
   function ensureDefaults(loaded){
     const merged = Object.assign({}, state, loaded || {});
     merged.maintenance = Object.assign({}, state.maintenance, (loaded && loaded.maintenance) || {});
     merged.meta = Object.assign({}, state.meta, (loaded && loaded.meta) || {});
+    merged.ogp = Object.assign({}, state.ogp, (loaded && loaded.ogp) || {});
     merged.about = Object.assign({}, state.about, (loaded && loaded.about) || {});
     merged.nowPlaying = Object.assign({}, state.nowPlaying, (loaded && loaded.nowPlaying) || {});
     merged.links = Object.assign({}, state.links, (loaded && loaded.links) || {});
     merged.gallery = Object.assign({}, state.gallery, (loaded && loaded.gallery) || {});
     merged.extras = Object.assign({}, state.extras, (loaded && loaded.extras) || {});
     merged.logs = Object.assign({}, state.logs, (loaded && loaded.logs) || {});
-    merged.bbs = Object.assign({}, state.bbs, (loaded && loaded.bbs) || {});
     return merged;
   }
 
@@ -624,10 +614,32 @@ textarea{min-height:72px;resize:vertical}
 
       const timestamp = new Date().toISOString().replace(/[-:T.Z]/g, '').slice(0, 14);
       const rand = Math.random().toString(36).slice(2, 6);
-      const filePath = `images/${prefix}${timestamp}_${rand}.${compressed.ext}`;
+      const filePath = options.fixedPath || `images/${prefix}${timestamp}_${rand}.${compressed.ext}`;
       const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${filePath}`;
 
       statusEl.textContent = `GitHubへアップロード中 (${filePath})...`;
+
+      let sha = undefined;
+      if (options.fixedPath) {
+        const checkRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`, {
+          headers: {
+            'Accept': 'application/vnd.github+json',
+            'Authorization': `Bearer ${token}`,
+            'X-GitHub-Api-Version': '2022-11-28'
+          }
+        });
+        if (checkRes.ok) {
+          const info = await checkRes.json();
+          sha = info.sha;
+        }
+      }
+
+      const payload = {
+        message: `feat: upload image ${filePath}`,
+        content: compressed.base64,
+        branch: branch
+      };
+      if (sha) payload.sha = sha;
 
       const res = await fetch(apiUrl, {
         method: 'PUT',
@@ -637,11 +649,7 @@ textarea{min-height:72px;resize:vertical}
           'X-GitHub-Api-Version': '2022-11-28',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({
-          message: `feat: upload image ${filePath}`,
-          content: compressed.base64,
-          branch: branch
-        })
+        body: JSON.stringify(payload)
       });
 
       if (!res.ok) {
@@ -735,73 +743,6 @@ textarea{min-height:72px;resize:vertical}
 
   document.getElementById('deployBtn').onclick = deployToGitHub;
   document.getElementById('deployBtnTop').onclick = deployToGitHub;
-
-  // --- BBS Admin Moderation ---
-  async function loadAdminBbsPosts(){
-    const wrap = document.getElementById('adminBbsList');
-    const blobId = (state.bbs && state.bbs.blobId) || DEFAULT_BLOB_ID;
-    wrap.innerHTML = '<div class="sub">書き込みを読み込み中...</div>';
-    try {
-      const res = await fetch(`${BBS_STORAGE_URL}/${blobId}?t=${Date.now()}`, {
-        headers: { 'Accept': 'application/json' }
-      });
-      if (!res.ok) throw new Error();
-      const data = await res.json();
-      const posts = Array.isArray(data.posts) ? data.posts : [];
-      wrap.innerHTML = '';
-      if (posts.length === 0) {
-        wrap.innerHTML = '<div class="sub">現在書き込みはありません。</div>';
-        return;
-      }
-      posts.forEach((p, idx) => {
-        const card = document.createElement('div');
-        card.className = 'item-card';
-        card.innerHTML = `
-          <div class="item-top">
-            <span>${p.name || '名無しさん'} (ID:${p.uid || '?'}) — ${p.time || ''}</span>
-            <button type="button" class="danger">この書き込みを削除</button>
-          </div>
-          <div style="font-family:system-ui,sans-serif;font-size:13px;color:#d6e4f0;white-space:pre-wrap">${p.text || ''}</div>
-        `;
-        card.querySelector('.danger').onclick = async () => {
-          if (!confirm('この書き込みを削除しますか？')) return;
-          const next = posts.filter((_, i) => i !== idx);
-          await fetch(`${BBS_STORAGE_URL}/${blobId}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify({ posts: next })
-          });
-          showToast('書き込みを削除しました');
-          loadAdminBbsPosts();
-        };
-        wrap.appendChild(card);
-      });
-    } catch(e) {
-      wrap.innerHTML = '<div class="sub">まだ投稿データがありません。「新しい専用BBS部屋を発行」を押すと初期化できます。</div>';
-    }
-  }
-
-  document.getElementById('refreshBbsAdminBtn').onclick = loadAdminBbsPosts;
-  document.getElementById('createNewBbsRoomBtn').onclick = async () => {
-    try {
-      const res = await fetch(BBS_STORAGE_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ posts: [] })
-      });
-      const loc = res.headers.get('Location') || '';
-      const newId = loc.split('/').pop();
-      if (newId) {
-        state.bbs.blobId = newId;
-        document.getElementById('bbs_blob_id').value = newId;
-        syncOutput();
-        showToast('専用BBS部屋を発行しました！「GitHubに保存してデプロイ」で確定します');
-        loadAdminBbsPosts();
-      }
-    } catch(e) {
-      showToast('発行に失敗しました');
-    }
-  };
 
   function syncOutput(){
     const json = JSON.stringify(state, null, 2);
@@ -992,20 +933,24 @@ textarea{min-height:72px;resize:vertical}
       const card = document.createElement('div');
       card.className = 'item-card';
       card.innerHTML = `
-        <div class="item-top"><span>LOG #${idx + 1}</span><button type="button" class="danger">削除</button></div>
+        <div class="item-top"><span>LOG / ARTICLE #${idx + 1}</span><button type="button" class="danger">削除</button></div>
         <div class="grid-2">
           <div class="field"><label>DATE (日付 例: 2026.11.29)</label><input class="in-date"></div>
-          <div class="field"><label>TAG (カテゴリ 例: UPDATE / DIARY / MUSIC)</label><input class="in-tag"></div>
+          <div class="field"><label>TAG (カテゴリ 例: NOTE / DIARY / GEAR)</label><input class="in-tag"></div>
         </div>
-        <div class="field"><label>CONTENT (本文)</label><textarea class="in-text"></textarea></div>`;
+        <div class="field"><label>TITLE (記事タイトル・空欄なら短い一言ログになります)</label><input class="in-title" placeholder="例: 最近の作業環境と機材メモ"></div>
+        <div class="field"><label>CONTENT (本文・長文にすると自動で全文モーダル表示に対応します)</label><textarea class="in-text" style="min-height:110px"></textarea></div>`;
       const inD = card.querySelector('.in-date');
       const inT = card.querySelector('.in-tag');
+      const inTitle = card.querySelector('.in-title');
       const inB = card.querySelector('.in-text');
       inD.value = item.date || '';
       inT.value = item.tag || '';
+      inTitle.value = item.title || '';
       inB.value = item.text || '';
       inD.oninput = () => { item.date = inD.value; syncOutput(); };
       inT.oninput = () => { item.tag = inT.value; syncOutput(); };
+      inTitle.oninput = () => { item.title = inTitle.value; syncOutput(); };
       inB.oninput = () => { item.text = inB.value; syncOutput(); };
       card.querySelector('.danger').onclick = () => {
         state.logs.items.splice(idx, 1);
@@ -1035,6 +980,37 @@ textarea{min-height:72px;resize:vertical}
     bindInput('meta_subtitle', () => state.meta.subtitle, v => state.meta.subtitle = v);
     bindInput('meta_footer', () => state.meta.footer, v => state.meta.footer = v);
 
+    // OGP Card Settings
+    bindInput('ogp_title', () => state.ogp.title, v => state.ogp.title = v);
+    bindInput('ogp_desc', () => state.ogp.description, v => state.ogp.description = v);
+    const ogpImgInput = document.getElementById('ogp_image');
+    const ogpThumb = document.getElementById('ogpThumb');
+    ogpImgInput.value = state.ogp.image || '';
+    if (state.ogp.image) {
+      ogpThumb.src = state.ogp.image;
+      ogpThumb.classList.add('has-img');
+      ogpThumb.onerror = () => ogpThumb.classList.remove('has-img');
+    }
+    ogpImgInput.oninput = () => {
+      state.ogp.image = ogpImgInput.value;
+      if (ogpImgInput.value) {
+        ogpThumb.src = ogpImgInput.value;
+        ogpThumb.classList.add('has-img');
+      } else {
+        ogpThumb.classList.remove('has-img');
+      }
+      syncOutput();
+    };
+    document.getElementById('ogpFileInput').onchange = function(){
+      const file = this.files && this.files[0];
+      if (file) {
+        uploadImageToGitHub(file, document.getElementById('ogpUploadStatus'), ogpThumb, ogpImgInput, state.ogp, 'image', {
+          maxEdge: 1200,
+          fixedPath: 'images/ogp.png'
+        });
+      }
+    };
+
     bindInput('about_heading', () => state.about.heading, v => state.about.heading = v);
     bindInput('about_tag', () => state.about.tag, v => state.about.tag = v);
     bindInput('about_desc', () => state.about.description, v => state.about.description = v);
@@ -1060,13 +1036,6 @@ textarea{min-height:72px;resize:vertical}
     bindInput('logs_heading', () => state.logs.heading, v => state.logs.heading = v);
     bindInput('logs_note', () => state.logs.note, v => state.logs.note = v);
 
-    const bbsSel = document.getElementById('bbs_enabled');
-    bbsSel.value = state.bbs.enabled === false ? 'false' : 'true';
-    bbsSel.onchange = () => { state.bbs.enabled = bbsSel.value === 'true'; syncOutput(); };
-    bindInput('bbs_heading', () => state.bbs.heading, v => state.bbs.heading = v);
-    bindInput('bbs_blob_id', () => state.bbs.blobId, v => state.bbs.blobId = v);
-    bindInput('bbs_note', () => state.bbs.note, v => state.bbs.note = v);
-
     renderAboutItems();
     renderLinkItems();
     renderGalleryItems();
@@ -1090,7 +1059,7 @@ textarea{min-height:72px;resize:vertical}
   document.getElementById('addLogBtn').onclick = () => {
     const d = new Date();
     const today = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
-    state.logs.items.unshift({ date: today, tag: 'LOG', text: '' });
+    state.logs.items.unshift({ date: today, tag: 'NOTE', title: '', text: '' });
     renderLogItems(); syncOutput();
   };
 
