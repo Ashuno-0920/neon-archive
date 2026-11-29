@@ -201,24 +201,32 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
 (function(){
   const NICK_KEY = 'neon_cat_nickname';
   const COOLDOWN_KEY = 'neon_cat_last_action_ts';
-  const CACHE_STATE_KEY = 'neon_cat_cloud_cache_v2';
+  const CACHE_STATE_KEY = 'neon_cat_jsonbin_cache_v1';
 
-  // CORS-safe Cloud KV Store (kvdb.io)
-  const KV_BUCKET = '9X7kP2mN8qR4vW1zL6tB3y';
-  const KV_STATE_URL = `https://kvdb.io/${KV_BUCKET}/cat_state`;
+  // JSONbin.io v3 Configuration
+  const BIN_ID = '6b0c28f575de94618d343a9e';
+  const API_KEY = '$2a$10$kz0D58CnaDOOkmw.LKanz.Nh0XRqS/lS1SbWICSo8PprBuc2n7DyW';
+  const BIN_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
 
   let envInfo = { city: '', weather: 'clear', temp: null, label: 'AMBIENT' };
-  let petState = {
-    hunger: 72,
-    mood: 80,
-    totalCare: 1,
-    updatedAt: Date.now(),
-    logs: []
+  let fullRecord = {
+    visitors: 1,
+    cat: {
+      hunger: 72,
+      mood: 80,
+      totalCare: 1,
+      updatedAt: Date.now(),
+      logs: []
+    }
   };
+  let petState = fullRecord.cat;
 
   try {
     const cached = JSON.parse(localStorage.getItem(CACHE_STATE_KEY) || 'null');
-    if (cached && typeof cached === 'object') petState = applyTimeDecay(cached);
+    if (cached && typeof cached === 'object') {
+      petState = applyTimeDecay(cached);
+      fullRecord.cat = petState;
+    }
   } catch(e) {}
 
   const nickInput = document.getElementById('nickInput');
@@ -435,39 +443,30 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
     updateSpeechByState(speech);
   }
 
-  async function ensureBucket(){
-    await fetch('https://kvdb.io/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: `id=${KV_BUCKET}`
-    }).catch(() => {});
-  }
-
   async function syncPetState(){
     const statusEl = document.getElementById('careStatus');
     renderPetUI();
     try {
-      await ensureBucket();
-      const res = await fetch(`${KV_STATE_URL}?t=${Date.now()}`);
-      if (res.status === 404) {
-        // Initialize cloud record on first ever run
-        await fetch(KV_STATE_URL, {
-          method: 'POST',
-          body: JSON.stringify(petState)
-        });
-      } else if (res.ok) {
-        const data = await res.json();
-        if (data && typeof data === 'object') {
-          petState = applyTimeDecay(data);
-          try { localStorage.setItem(CACHE_STATE_KEY, JSON.stringify(petState)); } catch(e) {}
+      const res = await fetch(`${BIN_URL}/latest`, {
+        headers: {
+          'X-Master-Key': API_KEY,
+          'X-Access-Key': API_KEY
         }
-      } else {
-        throw new Error('HTTP ' + res.status);
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const json = await res.json();
+      const record = (json && typeof json.record === 'object' && json.record !== null) ? json.record : {};
+
+      fullRecord.visitors = parseInt(record.visitors, 10) || fullRecord.visitors || 1;
+      if (record.cat && typeof record.cat === 'object') {
+        petState = applyTimeDecay(record.cat);
+        fullRecord.cat = petState;
+        try { localStorage.setItem(CACHE_STATE_KEY, JSON.stringify(petState)); } catch(e) {}
       }
       renderPetUI();
       updateSpeechByState();
       statusEl.style.color = 'var(--lime)';
-      statusEl.textContent = '✔ クラウド同期完了（誰かがお世話すると全員に反映されます）';
+      statusEl.textContent = '✔ JSONbin クラウド同期完了（誰かがお世話すると全員に反映されます）';
     } catch(e) {
       renderPetUI();
       updateSpeechByState();
@@ -502,15 +501,22 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
     const btns = [document.getElementById('btnFeed'), document.getElementById('btnPet'), document.getElementById('btnPlay')];
     btns.forEach(b => b.disabled = true);
     statusEl.style.color = 'var(--cyan)';
-    statusEl.textContent = 'クラウドに記録を送信中...';
+    statusEl.textContent = 'JSONbin クラウドに記録を送信中...';
 
-    // Fetch latest cloud state first to avoid overwriting another visitor's care
+    // Pull latest state first so visitor count & other users' care logs are preserved
     try {
-      const latestRes = await fetch(`${KV_STATE_URL}?t=${Date.now()}`);
+      const latestRes = await fetch(`${BIN_URL}/latest`, {
+        headers: {
+          'X-Master-Key': API_KEY,
+          'X-Access-Key': API_KEY
+        }
+      });
       if (latestRes.ok) {
-        const latestData = await latestRes.json();
-        if (latestData && typeof latestData === 'object') {
-          petState = applyTimeDecay(latestData);
+        const json = await latestRes.json();
+        const record = (json && typeof json.record === 'object' && json.record !== null) ? json.record : {};
+        fullRecord.visitors = parseInt(record.visitors, 10) || fullRecord.visitors || 1;
+        if (record.cat && typeof record.cat === 'object') {
+          petState = applyTimeDecay(record.cat);
         }
       }
     } catch(e) {}
@@ -546,15 +552,20 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       time: formatJstTime()
     }, ...(petState.logs || [])].slice(0, 30);
 
+    fullRecord.cat = petState;
     triggerReactionAnim(emoji, reply);
     renderPetUI();
     try { localStorage.setItem(CACHE_STATE_KEY, JSON.stringify(petState)); } catch(e) {}
 
     try {
-      await ensureBucket();
-      const saveRes = await fetch(KV_STATE_URL, {
-        method: 'POST',
-        body: JSON.stringify(petState)
+      const saveRes = await fetch(BIN_URL, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Master-Key': API_KEY,
+          'X-Access-Key': API_KEY
+        },
+        body: JSON.stringify(fullRecord)
       });
       if (!saveRes.ok) throw new Error('HTTP ' + saveRes.status);
       try { localStorage.setItem(COOLDOWN_KEY, String(Date.now())); } catch(e) {}
