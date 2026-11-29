@@ -1,9 +1,9 @@
 {
   "maintenance": {
-    "mode": "lock",
+    "mode": "off",
     "title": "UNDER MAINTENANCE",
     "message": "現在システムメンテナンスのため、一部機能を調整しています。",
-    "eta": "テスト",
+    "eta": "",
     "showLinks": true
   },
   "meta": {
