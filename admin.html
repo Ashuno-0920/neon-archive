@@ -32,8 +32,8 @@ h2{margin:0;font-size:14px;color:var(--lime);letter-spacing:.1em}
 .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
 label{font-size:10px;color:var(--muted);letter-spacing:.1em}
-input,textarea{width:100%;background:#050911;border:1px solid var(--line);color:var(--white);padding:9px 11px;border-radius:5px;font-family:system-ui,sans-serif;font-size:13px}
-input:focus,textarea:focus{outline:none;border-color:var(--cyan)}
+input,textarea,select{width:100%;background:#050911;border:1px solid var(--line);color:var(--white);padding:9px 11px;border-radius:5px;font-family:system-ui,sans-serif;font-size:13px}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--cyan)}
 textarea{min-height:72px;resize:vertical}
 .item-card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:10px}
 .item-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:11px;color:var(--pink)}
@@ -84,11 +84,11 @@ textarea{min-height:72px;resize:vertical}
       <button type="button" class="primary" id="deployBtn">GitHubに保存してデプロイ実行</button>
       <a class="btn" id="actionsLink" href="https://github.com" target="_blank">Actions 進行状況を確認 ↗</a>
     </div>
-    <div class="deploy-status" id="deployStatus">※ 認証情報は自動記憶されます。画像をアップロードしたあと、最後に「GitHubに保存してデプロイ実行」を押すとサイトに反映されます。</div>
+    <div class="deploy-status" id="deployStatus">※ 認証情報は自動記憶されます。編集が終わったら「GitHubに保存してデプロイ実行」を押すとサイトに反映されます。</div>
   </section>
 
   <section>
-    <div class="sec-head"><h2>00 // META & HEADER</h2></div>
+    <div class="sec-head"><h2>00 // META &amp; HEADER</h2></div>
     <div class="grid-2">
       <div class="field"><label>SITE TITLE (大見出し)</label><input id="meta_title"></div>
       <div class="field"><label>VERSION (左上)</label><input id="meta_version"></div>
@@ -101,8 +101,8 @@ textarea{min-height:72px;resize:vertical}
 
   <section>
     <div class="sec-head">
-      <h2>01 // ABOUT</h2>
-      <button type="button" class="lime" id="addAboutBtn">+ 項目を追加</button>
+      <h2>01 // ABOUT &amp; NOW PLAYING</h2>
+      <button type="button" class="lime" id="addAboutBtn">+ プロフィール項目を追加</button>
     </div>
     <div class="grid-2">
       <div class="field"><label>HEADING</label><input id="about_heading"></div>
@@ -110,6 +110,25 @@ textarea{min-height:72px;resize:vertical}
     </div>
     <div class="field"><label>DESCRIPTION (自己紹介文)</label><textarea id="about_desc"></textarea></div>
     <div id="aboutList"></div>
+
+    <div class="item-card" style="margin-top:16px;border-color:#244a5e">
+      <div class="item-top"><span>NOW PLAYING // 音楽枠 (ABOUTの下に表示)</span></div>
+      <div class="grid-2">
+        <div class="field">
+          <label>DISPLAY MODE (表示切り替え)</label>
+          <select id="np_enabled">
+            <option value="true">表示する</option>
+            <option value="false">非表示にする</option>
+          </select>
+        </div>
+        <div class="field"><label>TOP LABEL (例: NOW PLAYING // HEAVY ROTATION)</label><input id="np_label"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>TRACK TITLE (曲名)</label><input id="np_title" placeholder="例: 夜に駆ける"></div>
+        <div class="field"><label>ARTIST (アーティスト名)</label><input id="np_artist" placeholder="例: YOASOBI"></div>
+      </div>
+      <div class="field"><label>MUSIC URL (YouTube / Spotify 等のリンク・任意)</label><input id="np_url" placeholder="https://..."></div>
+    </div>
   </section>
 
   <section>
@@ -137,12 +156,24 @@ textarea{min-height:72px;resize:vertical}
   </section>
 
   <section>
-    <div class="sec-head"><h2>04 // EXTRAS & SECRET</h2></div>
+    <div class="sec-head"><h2>04 // EXTRAS &amp; SECRET</h2></div>
     <div class="grid-2">
       <div class="field"><label>SECRET PASSCODE (隠しエリア解除キー)</label><input id="extras_code"></div>
       <div class="field"><label>NOTE (下部メモ)</label><input id="extras_note"></div>
     </div>
     <div class="field"><label>SECRET MESSAGE (解除時に表示されるメッセージ)</label><textarea id="extras_msg"></textarea></div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>05 // SYSTEM LOGS (更新履歴・一言日記)</h2>
+      <button type="button" class="lime" id="addLogBtn">+ ログを追加</button>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label>HEADING</label><input id="logs_heading"></div>
+      <div class="field"><label>NOTE (下部メモ)</label><input id="logs_note"></div>
+    </div>
+    <div id="logsList"></div>
   </section>
 
   <section>
@@ -165,12 +196,26 @@ textarea{min-height:72px;resize:vertical}
   const AUTH_KEY = 'neon_archive_gh_auth';
 
   let state = {
-    meta: { version: 'NEON//ARCHIVE v0.04', status: '● SYSTEM ONLINE', kicker: 'PERSONAL WEB TERMINAL', title: 'NEON//ARCHIVE', subtitle: 'A SMALL CORNER OF THE INTERNET.', footer: '© 2026 NEON//ARCHIVE — BUILT IN THE DARK' },
+    meta: { version: 'NEON//ARCHIVE v0.05', status: '● SYSTEM ONLINE', kicker: 'PERSONAL WEB TERMINAL', title: 'NEON//ARCHIVE', subtitle: 'A SMALL CORNER OF THE INTERNET.', footer: '© 2026 NEON//ARCHIVE — BUILT IN THE DARK' },
     about: { tag: '// 01 — PROFILE', heading: 'About this archive', description: '', items: [] },
+    nowPlaying: { enabled: true, label: 'NOW PLAYING // HEAVY ROTATION', title: '', artist: '', url: '' },
     links: { tag: '// 02 — OUTBOUND', heading: 'Links', note: '', items: [] },
     gallery: { tag: '// 03 — VISUAL LOG', heading: 'Gallery', note: '', items: [] },
-    extras: { tag: '// 04 — SYSTEM TOYS', heading: 'Extras', note: '', secretCode: 'neon', secretMessage: '' }
+    extras: { tag: '// 04 — SYSTEM TOYS', heading: 'Extras', note: '', secretCode: 'neon', secretMessage: '' },
+    logs: { tag: '// 05 — SYSTEM LOGS', heading: 'Activity & Updates', note: '', items: [] }
   };
+
+  function ensureDefaults(loaded){
+    const merged = Object.assign({}, state, loaded || {});
+    merged.meta = Object.assign({}, state.meta, (loaded && loaded.meta) || {});
+    merged.about = Object.assign({}, state.about, (loaded && loaded.about) || {});
+    merged.nowPlaying = Object.assign({}, state.nowPlaying, (loaded && loaded.nowPlaying) || {});
+    merged.links = Object.assign({}, state.links, (loaded && loaded.links) || {});
+    merged.gallery = Object.assign({}, state.gallery, (loaded && loaded.gallery) || {});
+    merged.extras = Object.assign({}, state.extras, (loaded && loaded.extras) || {});
+    merged.logs = Object.assign({}, state.logs, (loaded && loaded.logs) || {});
+    return merged;
+  }
 
   function showToast(msg){
     const t = document.getElementById('toast');
@@ -593,6 +638,36 @@ textarea{min-height:72px;resize:vertical}
     });
   }
 
+  function renderLogItems(){
+    const wrap = document.getElementById('logsList');
+    wrap.innerHTML = '';
+    state.logs.items.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = 'item-card';
+      card.innerHTML = `
+        <div class="item-top"><span>LOG #${idx + 1}</span><button type="button" class="danger">削除</button></div>
+        <div class="grid-2">
+          <div class="field"><label>DATE (日付 例: 2026.11.29)</label><input class="in-date"></div>
+          <div class="field"><label>TAG (カテゴリ 例: UPDATE / DIARY / MUSIC)</label><input class="in-tag"></div>
+        </div>
+        <div class="field"><label>CONTENT (本文)</label><textarea class="in-text"></textarea></div>`;
+      const inD = card.querySelector('.in-date');
+      const inT = card.querySelector('.in-tag');
+      const inB = card.querySelector('.in-text');
+      inD.value = item.date || '';
+      inT.value = item.tag || '';
+      inB.value = item.text || '';
+      inD.oninput = () => { item.date = inD.value; syncOutput(); };
+      inT.oninput = () => { item.tag = inT.value; syncOutput(); };
+      inB.oninput = () => { item.text = inB.value; syncOutput(); };
+      card.querySelector('.danger').onclick = () => {
+        state.logs.items.splice(idx, 1);
+        renderLogItems(); syncOutput();
+      };
+      wrap.appendChild(card);
+    });
+  }
+
   function renderAll(){
     bindInput('meta_title', () => state.meta.title, v => state.meta.title = v);
     bindInput('meta_version', () => state.meta.version, v => state.meta.version = v);
@@ -605,6 +680,14 @@ textarea{min-height:72px;resize:vertical}
     bindInput('about_tag', () => state.about.tag, v => state.about.tag = v);
     bindInput('about_desc', () => state.about.description, v => state.about.description = v);
 
+    const npSel = document.getElementById('np_enabled');
+    npSel.value = state.nowPlaying.enabled === false ? 'false' : 'true';
+    npSel.onchange = () => { state.nowPlaying.enabled = npSel.value === 'true'; syncOutput(); };
+    bindInput('np_label', () => state.nowPlaying.label, v => state.nowPlaying.label = v);
+    bindInput('np_title', () => state.nowPlaying.title, v => state.nowPlaying.title = v);
+    bindInput('np_artist', () => state.nowPlaying.artist, v => state.nowPlaying.artist = v);
+    bindInput('np_url', () => state.nowPlaying.url, v => state.nowPlaying.url = v);
+
     bindInput('links_heading', () => state.links.heading, v => state.links.heading = v);
     bindInput('links_note', () => state.links.note, v => state.links.note = v);
 
@@ -615,9 +698,13 @@ textarea{min-height:72px;resize:vertical}
     bindInput('extras_note', () => state.extras.note, v => state.extras.note = v);
     bindInput('extras_msg', () => state.extras.secretMessage, v => state.extras.secretMessage = v);
 
+    bindInput('logs_heading', () => state.logs.heading, v => state.logs.heading = v);
+    bindInput('logs_note', () => state.logs.note, v => state.logs.note = v);
+
     renderAboutItems();
     renderLinkItems();
     renderGalleryItems();
+    renderLogItems();
     syncOutput();
   }
 
@@ -633,6 +720,12 @@ textarea{min-height:72px;resize:vertical}
     const num = String(state.gallery.items.length + 1).padStart(3, '0');
     state.gallery.items.push({ code: 'IMG_' + num, title: 'UNTITLED', image: '', caption: '' });
     renderGalleryItems(); syncOutput();
+  };
+  document.getElementById('addLogBtn').onclick = () => {
+    const d = new Date();
+    const today = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+    state.logs.items.unshift({ date: today, tag: 'LOG', text: '' });
+    renderLogItems(); syncOutput();
   };
 
   document.getElementById('copyJsonBtn').onclick = () => {
@@ -653,7 +746,7 @@ textarea{min-height:72px;resize:vertical}
     fetch('./data.json?t=' + Date.now())
       .then(r => { if(!r.ok) throw new Error(); return r.json(); })
       .then(data => {
-        state = Object.assign(state, data);
+        state = ensureDefaults(data);
         renderAll();
         if (notify) showToast('公開中の data.json を読み込みました');
       })
@@ -669,7 +762,7 @@ textarea{min-height:72px;resize:vertical}
   try {
     const saved = localStorage.getItem(DRAFT_KEY);
     if (saved) {
-      state = Object.assign(state, JSON.parse(saved));
+      state = ensureDefaults(JSON.parse(saved));
       renderAll();
     } else {
       loadFromLive(false);
