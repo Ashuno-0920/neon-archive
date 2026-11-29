@@ -37,6 +37,13 @@ input:focus,textarea:focus{outline:none;border-color:var(--cyan)}
 textarea{min-height:72px;resize:vertical}
 .item-card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:10px}
 .item-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:11px;color:var(--pink)}
+.upload-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;padding:10px;border:1px dashed #244a5e;border-radius:6px;background:#060c14}
+.upload-btn{border-color:var(--lime);color:var(--lime);background:#0b1a14;cursor:pointer;padding:8px 12px;border-radius:5px;font-size:11px;display:inline-flex;align-items:center;gap:6px}
+.upload-btn:hover{background:#c5ff6618}
+.upload-status{font-size:11px;color:var(--muted);flex:1;min-width:180px}
+.thumb-preview{width:64px;height:64px;object-fit:cover;border-radius:4px;border:1px solid var(--line);background:#04070d;display:none}
+.thumb-preview.icon-thumb{width:36px;height:36px}
+.thumb-preview.has-img{display:block}
 .deploy-status{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.6}
 .deploy-status a{color:var(--cyan)}
 .output-box{background:#04070d;border:1px solid var(--line);border-radius:6px;padding:12px;font-family:ui-monospace,monospace;font-size:11px;color:var(--lime);min-height:120px;white-space:pre}
@@ -50,7 +57,7 @@ textarea{min-height:72px;resize:vertical}
   <header>
     <div>
       <h1>NEON//ARCHIVE — ADMIN CONSOLE</h1>
-      <div class="sub">編集後「GitHubに保存してデプロイ」で自動ワークフローが起動します</div>
+      <div class="sub">画像アップロード＆コンテンツ編集 → 自動ワークフローデプロイ</div>
     </div>
     <div class="top-actions">
       <a class="btn" href="./index.html" target="_blank">サイトを開く ↗</a>
@@ -65,7 +72,7 @@ textarea{min-height:72px;resize:vertical}
       <button type="button" class="pink" id="clearAuthBtn">認証情報をクリア</button>
     </div>
     <div class="grid-3">
-      <div class="field"><label>GITHUB OWNER (ユーザー名)</label><input id="gh_owner" placeholder="例: your-username"></div>
+      <div class="field"><label>GITHUB OWNER (ユーザー名)</label><input id="gh_owner" placeholder="例: ashuno-0920"></div>
       <div class="field"><label>REPOSITORY NAME (リポジトリ名)</label><input id="gh_repo" placeholder="例: neon-archive"></div>
       <div class="field"><label>BRANCH (ブランチ名)</label><input id="gh_branch" placeholder="main"></div>
     </div>
@@ -77,7 +84,7 @@ textarea{min-height:72px;resize:vertical}
       <button type="button" class="primary" id="deployBtn">GitHubに保存してデプロイ実行</button>
       <a class="btn" id="actionsLink" href="https://github.com" target="_blank">Actions 進行状況を確認 ↗</a>
     </div>
-    <div class="deploy-status" id="deployStatus">※ 初回のみ Owner / Repo / Token を入力してください（自動記憶されます）。保存すると main ブランチへ自動コミットされ、GitHub Actions ワークフローが起動します。</div>
+    <div class="deploy-status" id="deployStatus">※ 認証情報は自動記憶されます。画像をアップロードしたあと、最後に「GitHubに保存してデプロイ実行」を押すとサイトに反映されます。</div>
   </section>
 
   <section>
@@ -107,7 +114,7 @@ textarea{min-height:72px;resize:vertical}
 
   <section>
     <div class="sec-head">
-      <h2>02 // LINKS</h2>
+      <h2>02 // LINKS (アイコン画像対応)</h2>
       <button type="button" class="lime" id="addLinkBtn">+ リンクを追加</button>
     </div>
     <div class="grid-2">
@@ -119,8 +126,8 @@ textarea{min-height:72px;resize:vertical}
 
   <section>
     <div class="sec-head">
-      <h2>03 // GALLERY</h2>
-      <button type="button" class="lime" id="addGalleryBtn">+ 画像を追加</button>
+      <h2>03 // GALLERY (画像直接アップロード対応)</h2>
+      <button type="button" class="lime" id="addGalleryBtn">+ 画像枠を追加</button>
     </div>
     <div class="grid-2">
       <div class="field"><label>HEADING</label><input id="gallery_heading"></div>
@@ -169,10 +176,18 @@ textarea{min-height:72px;resize:vertical}
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2600);
+    setTimeout(() => t.classList.remove('show'), 2800);
   }
 
-  // GitHub Auth Settings (auto-detect owner/repo from *.github.io URL if possible)
+  function getAuth(){
+    return {
+      owner: document.getElementById('gh_owner').value.trim(),
+      repo: document.getElementById('gh_repo').value.trim(),
+      branch: document.getElementById('gh_branch').value.trim() || 'main',
+      token: document.getElementById('gh_token').value.trim()
+    };
+  }
+
   function initAuth(){
     let auth = { owner: '', repo: '', branch: 'main', token: '' };
     try {
@@ -201,12 +216,7 @@ textarea{min-height:72px;resize:vertical}
     elToken.value = auth.token;
 
     function saveAuth(){
-      const current = {
-        owner: elOwner.value.trim(),
-        repo: elRepo.value.trim(),
-        branch: elBranch.value.trim() || 'main',
-        token: elToken.value.trim()
-      };
+      const current = getAuth();
       try { localStorage.setItem(AUTH_KEY, JSON.stringify(current)); } catch(e) {}
       if (current.owner && current.repo) {
         document.getElementById('actionsLink').href = `https://github.com/${encodeURIComponent(current.owner)}/${encodeURIComponent(current.repo)}/actions`;
@@ -223,7 +233,6 @@ textarea{min-height:72px;resize:vertical}
     };
   }
 
-  // UTF-8 safe Base64 encode
   function toBase64Utf8(str){
     const bytes = new TextEncoder().encode(str);
     let bin = '';
@@ -231,12 +240,106 @@ textarea{min-height:72px;resize:vertical}
     return btoa(bin);
   }
 
-  // Push data.json directly to GitHub via REST API (triggers GitHub Actions workflow)
+  function compressImageToBase64(file, maxEdge = 1280, quality = 0.84){
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('ファイルの読み込みに失敗しました'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('画像の解析に失敗しました'));
+        img.onload = () => {
+          let w = img.naturalWidth;
+          let h = img.naturalHeight;
+          if (w > maxEdge || h > maxEdge) {
+            if (w >= h) {
+              h = Math.round(h * (maxEdge / w));
+              w = maxEdge;
+            } else {
+              w = Math.round(w * (maxEdge / h));
+              h = maxEdge;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+
+          const isPng = file.type === 'image/png';
+          const ext = isPng ? 'png' : 'jpg';
+          const dataUrl = isPng ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', quality);
+          const base64 = dataUrl.split(',')[1];
+          resolve({ base64, ext, dataUrl });
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function uploadImageToGitHub(file, statusEl, thumbEl, pathInput, targetObj, propName, options = {}){
+    const { owner, repo, branch, token } = getAuth();
+    if (!owner || !repo || !token) {
+      statusEl.style.color = 'var(--pink)';
+      statusEl.textContent = '先に上部の GitHub 認証情報（Owner / Repo / Token）を入力してください';
+      showToast('GitHub認証情報が未入力です');
+      return;
+    }
+
+    const maxEdge = options.maxEdge || 1280;
+    const prefix = options.prefix || '';
+
+    try {
+      statusEl.style.color = 'var(--cyan)';
+      statusEl.textContent = '画像を最適化・圧縮中...';
+      const compressed = await compressImageToBase64(file, maxEdge);
+
+      thumbEl.src = compressed.dataUrl;
+      thumbEl.classList.add('has-img');
+
+      const timestamp = new Date().toISOString().replace(/[-:T.Z]/g, '').slice(0, 14);
+      const rand = Math.random().toString(36).slice(2, 6);
+      const filePath = `images/${prefix}${timestamp}_${rand}.${compressed.ext}`;
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${filePath}`;
+
+      statusEl.textContent = `GitHubへアップロード中 (${filePath})...`;
+
+      const res = await fetch(apiUrl, {
+        method: 'PUT',
+        headers: {
+          'Accept': 'application/vnd.github+json',
+          'Authorization': `Bearer ${token}`,
+          'X-GitHub-Api-Version': '2022-11-28',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          message: `feat: upload image ${filePath}`,
+          content: compressed.base64,
+          branch: branch
+        })
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || `アップロードエラー (${res.status})`);
+      }
+
+      targetObj[propName] = filePath;
+      pathInput.value = filePath;
+      syncOutput();
+
+      statusEl.style.color = 'var(--lime)';
+      statusEl.textContent = `✔ アップロード完了 (${filePath})！最後に「GitHubに保存してデプロイ実行」を押すと反映されます。`;
+      showToast('画像のアップロード完了！');
+    } catch (err) {
+      statusEl.style.color = 'var(--pink)';
+      statusEl.textContent = '失敗: ' + err.message;
+      showToast('画像アップロードに失敗しました');
+    }
+  }
+
   async function deployToGitHub(){
-    const owner = document.getElementById('gh_owner').value.trim();
-    const repo = document.getElementById('gh_repo').value.trim();
-    const branch = document.getElementById('gh_branch').value.trim() || 'main';
-    const token = document.getElementById('gh_token').value.trim();
+    const { owner, repo, branch, token } = getAuth();
     const statusEl = document.getElementById('deployStatus');
 
     if (!owner || !repo || !token) {
@@ -259,7 +362,6 @@ textarea{min-height:72px;resize:vertical}
     };
 
     try {
-      // 1. Get existing file SHA if it exists
       let sha = undefined;
       const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`, { headers });
       if (getRes.ok) {
@@ -270,7 +372,6 @@ textarea{min-height:72px;resize:vertical}
         throw new Error(errData.message || `取得エラー (${getRes.status})`);
       }
 
-      // 2. Commit updated data.json
       statusEl.textContent = 'data.json をコミット中...';
       const jsonContent = JSON.stringify(state, null, 2) + '\n';
       const body = {
@@ -356,20 +457,63 @@ textarea{min-height:72px;resize:vertical}
       card.className = 'item-card';
       card.innerHTML = `
         <div class="item-top"><span>LINK #${idx + 1}</span><button type="button" class="danger">削除</button></div>
-        <div class="grid-2">
-          <div class="field"><label>ICON (記号1文字など)</label><input class="in-icon"></div>
-          <div class="field"><label>LABEL (表示名)</label><input class="in-label"></div>
+        <div class="upload-row">
+          <img class="thumb-preview icon-thumb" alt="icon preview">
+          <label class="upload-btn">
+            ＋ アイコン画像を選んでアップロード
+            <input type="file" accept="image/*" style="display:none">
+          </label>
+          <span class="upload-status">画像を設定するとテキスト記号の代わりにアイコン画像が表示されます</span>
         </div>
-        <div class="field"><label>URL (例: https://x.com/...)</label><input class="in-url"></div>`;
+        <div class="grid-2">
+          <div class="field"><label>ICON IMAGE PATH / URL (画像を使わない場合は空欄)</label><input class="in-icon-img" placeholder="images/icon_..."></div>
+          <div class="field"><label>FALLBACK ICON TEXT (画像未設定時の記号)</label><input class="in-icon"></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>LABEL (表示名)</label><input class="in-label"></div>
+          <div class="field"><label>URL (例: https://x.com/...)</label><input class="in-url"></div>
+        </div>`;
+
+      const thumb = card.querySelector('.thumb-preview');
+      const fileInput = card.querySelector('input[type="file"]');
+      const uploadStatus = card.querySelector('.upload-status');
+      const inIconImg = card.querySelector('.in-icon-img');
       const inI = card.querySelector('.in-icon');
       const inL = card.querySelector('.in-label');
       const inU = card.querySelector('.in-url');
+
+      inIconImg.value = item.iconImage || '';
       inI.value = item.icon || '';
       inL.value = item.label || '';
       inU.value = item.url || '';
+
+      if (item.iconImage) {
+        thumb.src = item.iconImage;
+        thumb.classList.add('has-img');
+        thumb.onerror = () => thumb.classList.remove('has-img');
+      }
+
+      fileInput.onchange = () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (file) {
+          uploadImageToGitHub(file, uploadStatus, thumb, inIconImg, item, 'iconImage', { maxEdge: 256, prefix: 'icon_' });
+        }
+      };
+
+      inIconImg.oninput = () => {
+        item.iconImage = inIconImg.value;
+        if (inIconImg.value) {
+          thumb.src = inIconImg.value;
+          thumb.classList.add('has-img');
+        } else {
+          thumb.classList.remove('has-img');
+        }
+        syncOutput();
+      };
       inI.oninput = () => { item.icon = inI.value; syncOutput(); };
       inL.oninput = () => { item.label = inL.value; syncOutput(); };
       inU.oninput = () => { item.url = inU.value; syncOutput(); };
+
       card.querySelector('.danger').onclick = () => {
         state.links.items.splice(idx, 1);
         renderLinkItems(); syncOutput();
@@ -386,24 +530,61 @@ textarea{min-height:72px;resize:vertical}
       card.className = 'item-card';
       card.innerHTML = `
         <div class="item-top"><span>IMAGE #${idx + 1}</span><button type="button" class="danger">削除</button></div>
+        <div class="upload-row">
+          <img class="thumb-preview" alt="preview">
+          <label class="upload-btn">
+            ＋ 写真を選んでアップロード
+            <input type="file" accept="image/*" style="display:none">
+          </label>
+          <span class="upload-status">端末から写真を選択すると自動でリサイズして GitHub へ保存します</span>
+        </div>
         <div class="grid-2">
           <div class="field"><label>CODE (右上タグ例: IMG_001)</label><input class="in-code"></div>
           <div class="field"><label>TITLE (タイトル)</label><input class="in-title"></div>
         </div>
-        <div class="field"><label>IMAGE PATH / URL (空欄ならサンプル背景 / 例: images/01.jpg)</label><input class="in-img"></div>
+        <div class="field"><label>IMAGE PATH / URL (アップロードすると自動入力されます)</label><input class="in-img"></div>
         <div class="field"><label>CAPTION (モーダル拡大時の説明文)</label><input class="in-cap"></div>`;
+
+      const thumb = card.querySelector('.thumb-preview');
+      const fileInput = card.querySelector('input[type="file"]');
+      const uploadStatus = card.querySelector('.upload-status');
       const inC = card.querySelector('.in-code');
       const inT = card.querySelector('.in-title');
       const inI = card.querySelector('.in-img');
       const inP = card.querySelector('.in-cap');
+
       inC.value = item.code || '';
       inT.value = item.title || '';
       inI.value = item.image || '';
       inP.value = item.caption || '';
+
+      if (item.image) {
+        thumb.src = item.image;
+        thumb.classList.add('has-img');
+        thumb.onerror = () => thumb.classList.remove('has-img');
+      }
+
+      fileInput.onchange = () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (file) {
+          uploadImageToGitHub(file, uploadStatus, thumb, inI, item, 'image', { maxEdge: 1280, prefix: '' });
+        }
+      };
+
       inC.oninput = () => { item.code = inC.value; syncOutput(); };
       inT.oninput = () => { item.title = inT.value; syncOutput(); };
-      inI.oninput = () => { item.image = inI.value; syncOutput(); };
+      inI.oninput = () => {
+        item.image = inI.value;
+        if (inI.value) {
+          thumb.src = inI.value;
+          thumb.classList.add('has-img');
+        } else {
+          thumb.classList.remove('has-img');
+        }
+        syncOutput();
+      };
       inP.oninput = () => { item.caption = inP.value; syncOutput(); };
+
       card.querySelector('.danger').onclick = () => {
         state.gallery.items.splice(idx, 1);
         renderGalleryItems(); syncOutput();
@@ -445,7 +626,7 @@ textarea{min-height:72px;resize:vertical}
     renderAboutItems(); syncOutput();
   };
   document.getElementById('addLinkBtn').onclick = () => {
-    state.links.items.push({ icon: '◈', label: 'NEW LINK', url: 'https://' });
+    state.links.items.push({ iconImage: '', icon: '◈', label: 'NEW LINK', url: 'https://' });
     renderLinkItems(); syncOutput();
   };
   document.getElementById('addGalleryBtn').onclick = () => {
