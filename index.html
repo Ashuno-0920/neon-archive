@@ -23,8 +23,8 @@ h1{font-size:clamp(35px,9vw,72px);line-height:1;margin:16px 0 12px;letter-spacin
 .clock-label{font-size:10px;letter-spacing:.2em;color:var(--muted)}
 #clock{display:block;margin:7px 0 3px;font-size:clamp(30px,8vw,42px);font-weight:700;letter-spacing:.08em;color:var(--lime);font-variant-numeric:tabular-nums;text-shadow:0 0 12px #c5ff6680}
 #date{font-size:11px;color:var(--cyan);letter-spacing:.08em}
-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:22px 0 20px}
-nav button{font:inherit;font-size:11px;letter-spacing:.08em;padding:13px 5px;color:var(--muted);background:#0b1420;border:1px solid var(--line);border-radius:5px;cursor:pointer;transition:.2s}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:22px 0 20px}
+nav button{font:inherit;font-size:11px;letter-spacing:.06em;padding:13px 4px;color:var(--muted);background:#0b1420;border:1px solid var(--line);border-radius:5px;cursor:pointer;transition:.2s}
 nav button:hover,nav button.active{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 14px #53f3ff22}
 main{border:1px solid var(--line);background:linear-gradient(145deg,#0d1622ee,#090e17ee);border-radius:8px;padding:clamp(18px,4vw,30px);min-height:280px}
 .panel{display:none}.panel.active{display:block;animation:appear .25s ease}
@@ -36,12 +36,32 @@ p{font-family:system-ui,sans-serif;color:#b8c8d5;line-height:1.8;font-size:14px}
 .info{padding:13px;border:1px solid var(--line);background:#08111b;border-radius:5px}
 .info b{display:block;color:var(--lime);font-size:10px;margin-bottom:7px}
 .info span{font-size:12px;color:#c5d4df;word-break:break-word}
+
+/* Now Playing Widget */
+.np-card{margin-top:18px;padding:14px 16px;border:1px solid #244a5e;background:linear-gradient(135deg,#081420,#0b101d);border-radius:6px;display:flex;justify-content:space-between;align-items:center;gap:12px;text-decoration:none;color:var(--white);transition:.2s}
+.np-card:hover{border-color:var(--lime);box-shadow:0 0 18px #c5ff6618}
+.np-left{display:flex;align-items:center;gap:12px;min-width:0}
+.eq{display:flex;align-items:flex-end;gap:3px;height:18px;width:18px;flex-shrink:0}
+.eq span{display:block;width:3px;background:var(--lime);border-radius:1px;animation:eqAnim 1s ease-in-out infinite}
+.eq span:nth-child(2){animation-delay:.2s;height:14px}
+.eq span:nth-child(3){animation-delay:.4s;height:8px}
+.eq span:nth-child(4){animation-delay:.15s;height:16px}
+@keyframes eqAnim{0%,100%{height:4px}50%{height:18px}}
+.np-meta{min-width:0}
+.np-label{font-size:9px;color:var(--lime);letter-spacing:.18em;margin-bottom:4px}
+.np-title{font-size:13px;font-weight:700;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-artist{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-arrow{color:var(--cyan);font-size:12px;flex-shrink:0}
+
+/* Links */
 .link-list{display:grid;gap:10px}
 .link-item{display:flex;justify-content:space-between;align-items:center;padding:13px 14px;border:1px solid var(--line);border-radius:5px;background:#08111b;text-decoration:none;color:var(--white);font-size:12px;transition:.2s}
 .link-item:hover{border-color:var(--pink);color:var(--pink)}
 .link-left{display:flex;align-items:center;gap:10px;min-width:0}
 .link-icon-img{width:22px;height:22px;border-radius:4px;object-fit:cover;border:1px solid #244a5e;flex-shrink:0;background:#050a10}
 .link-icon-text{display:inline-flex;align-items:center;justify-content:center;width:22px;text-align:center;flex-shrink:0}
+
+/* Gallery */
 .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .art{position:relative;min-height:155px;border:1px solid var(--line);border-radius:6px;overflow:hidden;cursor:pointer;background:#101a2a;transition:.2s}
 .art:hover{border-color:var(--cyan);box-shadow:0 0 16px #53f3ff22}
@@ -55,6 +75,16 @@ p{font-family:system-ui,sans-serif;color:#b8c8d5;line-height:1.8;font-size:14px}
 .art span{position:absolute;left:11px;bottom:10px;z-index:2;font-size:10px;letter-spacing:.1em;color:white;text-shadow:0 1px 8px #000}
 .art small{position:absolute;right:10px;top:9px;z-index:2;color:var(--lime);font-size:9px;background:rgba(8,11,18,.65);padding:2px 6px;border-radius:3px}
 .gallery-note{font-size:11px;color:var(--muted);margin-top:12px}
+
+/* System Logs */
+.log-list{display:grid;gap:10px}
+.log-item{padding:13px 15px;border:1px solid var(--line);border-left:2px solid var(--cyan);background:#08111b;border-radius:5px}
+.log-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:10px}
+.log-date{color:var(--lime);letter-spacing:.1em}
+.log-tag{color:var(--pink);background:#1b1124;padding:2px 6px;border-radius:3px;letter-spacing:.08em}
+.log-body{font-family:system-ui,sans-serif;font-size:13px;color:#d2e0eb;line-height:1.65;white-space:pre-wrap}
+
+/* Extras */
 .secret-box{margin-top:16px;padding:16px;border:1px solid var(--line);background:#08111b;border-radius:6px}
 .secret-form{display:flex;gap:8px;margin-top:10px}
 .secret-form input{flex:1;background:#050a10;border:1px solid var(--line);color:var(--cyan);padding:9px 12px;border-radius:4px;font:inherit;font-size:12px}
@@ -63,6 +93,8 @@ p{font-family:system-ui,sans-serif;color:#b8c8d5;line-height:1.8;font-size:14px}
 .secret-form button:hover{background:#53f3ff18}
 .secret-result{margin-top:12px;padding:12px;border-left:2px solid var(--lime);background:#0b1815;color:var(--lime);font-size:12px;line-height:1.6;display:none}
 .secret-result.open{display:block;animation:appear .25s ease}
+
+/* Modal */
 .modal{display:none;position:fixed;inset:0;z-index:20;background:#02050bea;align-items:center;justify-content:center;padding:24px}
 .modal.open{display:flex}
 .modal-card{width:min(580px,100%);border:1px solid var(--cyan);border-radius:8px;padding:22px;background:#0c1420;text-align:center;box-shadow:0 0 35px #53f3ff22;max-height:90vh;overflow-y:auto}
@@ -71,13 +103,22 @@ p{font-family:system-ui,sans-serif;color:#b8c8d5;line-height:1.8;font-size:14px}
 .close{margin-top:12px;padding:10px 18px;background:transparent;color:var(--cyan);border:1px solid var(--cyan);border-radius:4px;font:inherit;cursor:pointer}
 .close:hover{background:#53f3ff18}
 footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;padding-top:24px}
-@media(max-width:480px){.wrap{width:calc(100% - 22px);padding-top:18px}.topline{font-size:9px}.hero{padding-top:30px}nav{gap:5px}nav button{font-size:10px;padding:12px 2px}.info-grid{grid-template-columns:1fr}.art{min-height:130px}}
+
+@media(max-width:540px){
+  .wrap{width:calc(100% - 22px);padding-top:18px}
+  .topline{font-size:9px}
+  .hero{padding-top:30px}
+  nav{grid-template-columns:repeat(3,1fr);gap:6px}
+  nav button{font-size:10px;padding:11px 4px}
+  .info-grid{grid-template-columns:1fr}
+  .art{min-height:130px}
+}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="topline"><span id="metaVersion">NEON//ARCHIVE v0.04</span><span class="status" id="metaStatus">● SYSTEM ONLINE</span></div>
+  <div class="topline"><span id="metaVersion">NEON//ARCHIVE v0.05</span><span class="status" id="metaStatus">● SYSTEM ONLINE</span></div>
   <header class="hero">
     <div class="kicker" id="metaKicker">PERSONAL WEB TERMINAL</div>
     <h1 id="metaTitle">NEON//ARCHIVE</h1>
@@ -93,6 +134,7 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
     <button data-panel="links">02 LINKS</button>
     <button data-panel="gallery">03 GALLERY</button>
     <button data-panel="extras">04 EXTRAS</button>
+    <button data-panel="logs">05 LOGS</button>
   </nav>
   <main>
     <section class="panel active" id="about">
@@ -100,6 +142,17 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       <h2 id="aboutHeading">About this archive</h2>
       <p id="aboutDesc"></p>
       <div class="info-grid" id="aboutGrid"></div>
+      <a class="np-card" id="npCard" href="#" style="display:none">
+        <div class="np-left">
+          <div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          <div class="np-meta">
+            <div class="np-label" id="npLabel">NOW PLAYING // HEAVY ROTATION</div>
+            <div class="np-title" id="npTitle">TRACK TITLE</div>
+            <div class="np-artist" id="npArtist">ARTIST NAME</div>
+          </div>
+        </div>
+        <span class="np-arrow" id="npArrow">↗</span>
+      </a>
     </section>
 
     <section class="panel" id="links">
@@ -132,6 +185,13 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
         <div class="secret-result" id="secretResult"></div>
       </div>
       <p class="gallery-note" id="extrasNote"></p>
+    </section>
+
+    <section class="panel" id="logs">
+      <div class="section-tag" id="logsTag">// 05 — SYSTEM LOGS</div>
+      <h2 id="logsHeading">Activity &amp; Updates</h2>
+      <div class="log-list" id="logList"></div>
+      <p class="gallery-note" id="logsNote"></p>
     </section>
   </main>
   <footer id="metaFooter">© 2026 NEON//ARCHIVE — BUILT IN THE DARK</footer>
@@ -235,6 +295,28 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
         div.append(b, span);
         grid.appendChild(div);
       });
+    }
+
+    // Now Playing
+    const npCard = document.getElementById('npCard');
+    if (data.nowPlaying && data.nowPlaying.enabled !== false && (data.nowPlaying.title || data.nowPlaying.artist)) {
+      npCard.style.display = 'flex';
+      document.getElementById('npLabel').textContent = data.nowPlaying.label || 'NOW PLAYING // HEAVY ROTATION';
+      document.getElementById('npTitle').textContent = data.nowPlaying.title || '';
+      document.getElementById('npArtist').textContent = data.nowPlaying.artist || '';
+      const hasUrl = data.nowPlaying.url && data.nowPlaying.url !== '#';
+      npCard.href = hasUrl ? data.nowPlaying.url : '#';
+      document.getElementById('npArrow').style.display = hasUrl ? 'inline' : 'none';
+      if (hasUrl) {
+        npCard.target = '_blank';
+        npCard.rel = 'noopener noreferrer';
+        npCard.onclick = null;
+      } else {
+        npCard.removeAttribute('target');
+        npCard.onclick = e => e.preventDefault();
+      }
+    } else {
+      npCard.style.display = 'none';
     }
 
     if (data.links) {
@@ -353,6 +435,40 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
         }
       };
     }
+
+    // System Logs
+    const logList = document.getElementById('logList');
+    logList.innerHTML = '';
+    const logsData = data.logs || {
+      tag: '// 05 — SYSTEM LOGS',
+      heading: 'Activity & Updates',
+      note: '管理画面の「05 // LOGS」から更新履歴や一言メモを追加できます。',
+      items: [
+        { date: '2026.11.29', tag: 'SYSTEM', text: 'NEON//ARCHIVE v0.05 — Now Playing 枠とシステムログ機能を追加。' }
+      ]
+    };
+    document.getElementById('logsTag').textContent = logsData.tag || '';
+    document.getElementById('logsHeading').textContent = logsData.heading || '';
+    document.getElementById('logsNote').textContent = logsData.note || '';
+    (logsData.items || []).forEach(item => {
+      const box = document.createElement('div');
+      box.className = 'log-item';
+      const head = document.createElement('div');
+      head.className = 'log-head';
+      const d = document.createElement('span');
+      d.className = 'log-date';
+      d.textContent = item.date || '';
+      const t = document.createElement('span');
+      t.className = 'log-tag';
+      t.textContent = item.tag || 'LOG';
+      head.append(d, t);
+
+      const body = document.createElement('div');
+      body.className = 'log-body';
+      body.textContent = item.text || '';
+      box.append(head, body);
+      logList.appendChild(box);
+    });
   }
 
   fetch('./data.json?t=' + Date.now())
