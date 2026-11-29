@@ -61,9 +61,9 @@
     "items": [
       {
         "code": "IMG_001",
-        "title": "NEON CITY",
-        "image": "",
-        "caption": "サンプル表示です。管理画面から画像パス（例: images/photo1.jpg）を設定できます。"
+        "title": "Scenery",
+        "image": "images/20261129043624_us99.jpg",
+        "caption": "小樽で撮った風景だよ〜"
       },
       {
         "code": "IMG_002",
