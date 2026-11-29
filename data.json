@@ -1,24 +1,24 @@
 {
   "meta": {
-    "version": "NEON//ARCHIVE v0.04",
+    "version": "NEON//ARCHIVE v0.05.1",
     "status": "● SYSTEM ONLINE",
     "kicker": "PERSONAL WEB TERMINAL",
     "title": "NEON//ARCHIVE",
     "subtitle": "A SMALL CORNER OF THE INTERNET.",
-    "footer": "© 2026 NEON//ARCHIVE — BUILT IN THE DARK"
+    "footer": "© 2026 NEON//ARCHIVE — BUILT IN THE DARK/ForAshuno"
   },
   "about": {
     "tag": "// 01 — PROFILE",
     "heading": "About this archive",
-    "description": "ここは自分の好きなものや日々の記録を集めていく、小さな個人サイト。まだ制作途中だけど、少しずつ自分らしい場所にしていく。",
+    "description": "インターネットの片隅で、好きなものを集めたり、何かを作ったりしています。\nここは、自分の好きなものや記録、ちょっとした居場所を残すために作った小さな世界です。\n特別なものは何もないけれど、誰かが偶然ここを見つけて、少しでも長く居てくれたら嬉しい。",
     "items": [
       {
         "label": "HANDLE",
-        "value": "YOUR NAME"
+        "value": "Ashuno"
       },
       {
         "label": "LOCATION",
-        "value": "JAPAN"
+        "value": "JAPAN.Sapporo"
       },
       {
         "label": "STATUS",
@@ -33,7 +33,7 @@
   "links": {
     "tag": "// 02 — OUTBOUND",
     "heading": "Links",
-    "note": "リンク先はあとから自分のURLに差し替えられるよ。",
+    "note": "Ashunoの各リンク集だよ！",
     "items": [
       {
         "icon": "◎",
