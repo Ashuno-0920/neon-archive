@@ -7,7 +7,7 @@
     "showLinks": true
   },
   "meta": {
-    "version": "NEON//ARCHIVE v.0.56.1v2",
+    "version": "NEON//ARCHIVE v.0.56.2",
     "status": "● SYSTEM ONLINE",
     "kicker": "PERSONAL WEB TERMINAL",
     "title": "NEON//ARCHIVE",
@@ -112,6 +112,11 @@
     "heading": "Activity & Updates",
     "note": "バグ修正・更新記録",
     "items": [
+      {
+        "date": "2026.11.29",
+        "tag": "LOG/v.0.56.2",
+        "text": "・本バージョンよりテスト公開開始\n・メンテナンスモードを実装\n・皆さん当サイトをお楽しみください"
+      },
       {
         "date": "2026.11.29",
         "tag": "LOG/v.0.56.1v2",
