@@ -1,6 +1,6 @@
 {
   "meta": {
-    "version": "NEON//ARCHIVE v0.05.3",
+    "version": "NEON//ARCHIVE v0.05.5",
     "status": "● SYSTEM ONLINE",
     "kicker": "PERSONAL WEB TERMINAL",
     "title": "NEON//ARCHIVE",
@@ -49,8 +49,9 @@
       },
       {
         "icon": "✉",
-        "label": "CONTACT",
-        "url": "#"
+        "label": "TikTok",
+        "url": "https://www.tiktok.com/@ashuno0616?_r=1&_t=ZS-9BngRZREk7B",
+        "iconImage": "images/icon_20261129044827_4uwl.jpg"
       }
     ]
   },
@@ -79,9 +80,9 @@
       },
       {
         "code": "IMG_004",
-        "title": "Night view",
-        "image": "images/20261129044538_9ahh.jpg",
-        "caption": "意外と冷たかった"
+        "title": "AFTER DARK",
+        "image": "",
+        "caption": "項目は管理画面から自由に増減できます。"
       }
     ]
   },
