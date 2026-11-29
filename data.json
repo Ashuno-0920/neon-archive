@@ -7,7 +7,7 @@
     "showLinks": true
   },
   "meta": {
-    "version": "NEON//ARCHIVE v.0.56.5",
+    "version": "NEON//ARCHIVE v.0.57",
     "status": "● SYSTEM ONLINE",
     "kicker": "PERSONAL WEB TERMINAL",
     "title": "NEON//ARCHIVE",
@@ -117,6 +117,12 @@
     "heading": "Activity & Updates",
     "note": "バグ修正・更新記録",
     "items": [
+      {
+        "date": "2026.11.29",
+        "tag": "LOG/v.0.57",
+        "title": "",
+        "text": "・本バージョンではホーム背景にIPアドレスから取得した大まかな位置(都道府県)などからその地域の天気・気温等を表示する機能を実装しました。"
+      },
       {
         "date": "2026.11.29",
         "tag": "LOG/v.0.56.5",
