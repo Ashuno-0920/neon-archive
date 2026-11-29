@@ -563,11 +563,12 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
     if (checkKiriban(num)) hitEl.style.display = 'inline-block';
   }
 
-  // --- Cloud Sync Visitor Counter (kvdb.io CORS-safe KV Store) ---
-  (async function initCloudCounter(){
-    const KV_BUCKET = 'Y1HVxfV4X34LPQbc9jjy1J';
-    const KV_BASE = `https://kvdb.io/${KV_BUCKET}`;
-    const SESSION_FLAG = 'neon_archive_counted_v2';
+  // --- Cloud Sync Visitor Counter (JSONbin.io) ---
+  (async function initJsonBinCounter(){
+    const BIN_ID = '6b0c28f575de94618d343a9e';
+    const API_KEY = '$2a$10$kz0D58CnaDOOkmw.LKanz.Nh0XRqS/lS1SbWICSo8PprBuc2n7DyW';
+    const BIN_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
+    const SESSION_FLAG = 'neon_archive_counted_jb_v1';
     const CACHE_KEY = 'neon_global_counter_cache';
 
     let cached = 0;
@@ -578,33 +579,45 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
     try { alreadyCounted = sessionStorage.getItem(SESSION_FLAG) === '1'; } catch(e) {}
 
     try {
-      // Ensure bucket exists (idempotent POST to root creates bucket if absent)
-      await fetch('https://kvdb.io/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: `id=${KV_BUCKET}`
-      }).catch(() => {});
+      const getRes = await fetch(`${BIN_URL}/latest`, {
+        headers: {
+          'X-Master-Key': API_KEY,
+          'X-Access-Key': API_KEY
+        }
+      });
+      if (!getRes.ok) throw new Error('GET failed');
+      const json = await getRes.json();
+      const record = (json && typeof json.record === 'object' && json.record !== null) ? json.record : {};
 
-      const getRes = await fetch(`${KV_BASE}/visitors?t=${Date.now()}`);
-      let current = 0;
-      if (getRes.ok) {
-        const txt = await getRes.text();
-        current = parseInt(txt, 10) || 0;
-      }
+      let currentVisitors = parseInt(record.visitors, 10) || 0;
 
       if (!alreadyCounted) {
-        const nextVal = current + 1;
-        const postRes = await fetch(`${KV_BASE}/visitors`, {
-          method: 'POST',
-          body: String(nextVal)
+        currentVisitors += 1;
+        const updatedRecord = {
+          visitors: currentVisitors,
+          cat: record.cat || {
+            hunger: 72,
+            mood: 80,
+            totalCare: 1,
+            updatedAt: Date.now(),
+            logs: []
+          }
+        };
+        const putRes = await fetch(BIN_URL, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Master-Key': API_KEY,
+            'X-Access-Key': API_KEY
+          },
+          body: JSON.stringify(updatedRecord)
         });
-        if (postRes.ok) {
-          current = nextVal;
+        if (putRes.ok) {
           try { sessionStorage.setItem(SESSION_FLAG, '1'); } catch(e) {}
         }
       }
 
-      const finalNum = Math.max(current, localCount);
+      const finalNum = Math.max(currentVisitors, localCount);
       try { localStorage.setItem(CACHE_KEY, String(finalNum)); } catch(e) {}
       displayVisitorNumber(finalNum);
     } catch(e) {
