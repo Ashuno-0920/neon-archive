@@ -1,6 +1,6 @@
 {
   "maintenance": {
-    "mode": "banner",
+    "mode": "lock",
     "title": "UNDER MAINTENANCE",
     "message": "現在システムメンテナンスのため、一部機能を調整しています。",
     "eta": "テスト",
