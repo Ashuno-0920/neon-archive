@@ -7,12 +7,17 @@
     "showLinks": true
   },
   "meta": {
-    "version": "NEON//ARCHIVE v.0.56.3",
+    "version": "NEON//ARCHIVE v.0.56.5",
     "status": "● SYSTEM ONLINE",
     "kicker": "PERSONAL WEB TERMINAL",
     "title": "NEON//ARCHIVE",
     "subtitle": "A SMALL CORNER OF THE INTERNET.",
     "footer": "© 2026 NEON//ARCHIVE — BUILT IN THE DARK/ForAshuno"
+  },
+  "ogp": {
+    "title": "NEON//ARCHIVE — Personal Terminal",
+    "description": "A small corner of the internet.",
+    "image": "images/ogp.png"
   },
   "about": {
     "tag": "// 01 — PROFILE",
@@ -112,6 +117,12 @@
     "heading": "Activity & Updates",
     "note": "バグ修正・更新記録",
     "items": [
+      {
+        "date": "2026.11.29",
+        "tag": "LOG/v.0.56.5",
+        "title": "",
+        "text": "・複数のギミック実装\n・バグ修正"
+      },
       {
         "date": "2026.11.29",
         "tag": "LOG/v.0.56.3",
