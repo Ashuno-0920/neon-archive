@@ -49,11 +49,43 @@ textarea{min-height:72px;resize:vertical}
 .output-box{background:#04070d;border:1px solid var(--line);border-radius:6px;padding:12px;font-family:ui-monospace,monospace;font-size:11px;color:var(--lime);min-height:120px;white-space:pre}
 .toast{position:fixed;bottom:20px;right:20px;background:#0b1e1a;border:1px solid var(--lime);color:var(--lime);padding:12px 18px;border-radius:6px;font-size:12px;box-shadow:0 4px 20px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:.25s;z-index:50}
 .toast.show{opacity:1}
+
+/* Passkey Lock Overlay */
+.lock-screen{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at 50% 20%,#112636 0%,#060910 75%);display:none;align-items:center;justify-content:center;padding:20px}
+.lock-screen.active{display:flex}
+.lock-card{width:min(420px,100%);border:1px solid var(--cyan);background:#0b1320;border-radius:10px;padding:28px 22px;text-align:center;box-shadow:0 0 40px #53f3ff22}
+.lock-tag{font-size:10px;color:var(--pink);letter-spacing:.22em}
+.lock-card h2{font-size:20px;color:var(--cyan);margin:10px 0 8px}
+.lock-desc{font-family:system-ui,sans-serif;font-size:13px;color:#b8c8d5;line-height:1.6;margin-bottom:20px}
+.lock-btn{width:100%;justify-content:center;padding:13px;font-size:13px;margin-bottom:10px}
+.lock-msg{font-size:11px;color:var(--pink);min-height:18px;margin-top:8px}
+.lock-reset{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:10px;color:var(--muted)}
+.lock-reset button{font-size:10px;padding:6px 10px;margin-top:6px}
+.passkey-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border:1px solid #244a5e;background:#08121d;border-radius:6px;margin-bottom:14px}
+.passkey-info{font-size:11px;color:#c5d4df}
+.passkey-info b{color:var(--lime)}
+
 @media(max-width:600px){.grid-2,.grid-3{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<div class="wrap">
+
+<!-- Passkey Lock Screen -->
+<div class="lock-screen" id="lockScreen" role="dialog" aria-modal="true">
+  <div class="lock-card">
+    <div class="lock-tag">// BIOMETRIC AUTHENTICATION</div>
+    <h2>TERMINAL LOCKED</h2>
+    <p class="lock-desc">この管理コンソールはパスキー（Face ID / Touch ID）で保護されています。</p>
+    <button type="button" class="primary lock-btn" id="unlockPasskeyBtn">パスキーでロック解除 (Face ID / Touch ID)</button>
+    <div class="lock-msg" id="lockMsg"></div>
+    <div class="lock-reset">
+      <div>端末を変更した・パスキーが使えない場合</div>
+      <button type="button" class="pink" id="emergencyResetBtn">認証情報とパスキーをリセット</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap" id="adminWrap">
   <header>
     <div>
       <h1>NEON//ARCHIVE — ADMIN CONSOLE</h1>
@@ -68,9 +100,21 @@ textarea{min-height:72px;resize:vertical}
 
   <section class="deploy-panel">
     <div class="sec-head">
-      <h2>GITHUB API // AUTO WORKFLOW DEPLOY</h2>
-      <button type="button" class="pink" id="clearAuthBtn">認証情報をクリア</button>
+      <h2>SECURITY &amp; GITHUB DEPLOY</h2>
+      <div class="top-actions">
+        <button type="button" class="lime" id="lockNowBtn" style="display:none">今すぐロック</button>
+        <button type="button" class="pink" id="clearAuthBtn">認証情報をクリア</button>
+      </div>
     </div>
+
+    <div class="passkey-bar">
+      <div class="passkey-info" id="passkeyStatusText">パスキー保護: <b>未設定</b>（iPhoneのFace ID / Touch IDで管理画面をロックできます）</div>
+      <div class="top-actions">
+        <button type="button" class="lime" id="registerPasskeyBtn">パスキーを登録</button>
+        <button type="button" class="danger" id="removePasskeyBtn" style="display:none">パスキー解除</button>
+      </div>
+    </div>
+
     <div class="grid-3">
       <div class="field"><label>GITHUB OWNER (ユーザー名)</label><input id="gh_owner" placeholder="例: ashuno-0920"></div>
       <div class="field"><label>REPOSITORY NAME (リポジトリ名)</label><input id="gh_repo" placeholder="例: neon-archive"></div>
@@ -194,7 +238,185 @@ textarea{min-height:72px;resize:vertical}
 (function(){
   const DRAFT_KEY = 'neon_archive_admin_draft';
   const AUTH_KEY = 'neon_archive_gh_auth';
+  const PASSKEY_KEY = 'neon_archive_passkey_cred';
+  const UNLOCK_SESSION_KEY = 'neon_archive_unlocked';
 
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // --- WebAuthn Passkey Helper Functions ---
+  function bufToBase64Url(buf){
+    const bytes = new Uint8Array(buf);
+    let str = '';
+    bytes.forEach(b => str += String.fromCharCode(b));
+    return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function base64UrlToBuf(b64url){
+    const b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
+    const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
+    const bin = atob(b64 + pad);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  }
+
+  function randomBytes(len){
+    const arr = new Uint8Array(len);
+    crypto.getRandomValues(arr);
+    return arr;
+  }
+
+  function updatePasskeyUI(){
+    let credId = null;
+    try { credId = localStorage.getItem(PASSKEY_KEY); } catch(e) {}
+    const statusText = document.getElementById('passkeyStatusText');
+    const regBtn = document.getElementById('registerPasskeyBtn');
+    const remBtn = document.getElementById('removePasskeyBtn');
+    const lockBtn = document.getElementById('lockNowBtn');
+
+    if (credId) {
+      statusText.innerHTML = 'パスキー保護: <b>有効 (Face ID / Touch ID)</b>';
+      regBtn.textContent = 'パスキーを再登録';
+      remBtn.style.display = 'inline-flex';
+      lockBtn.style.display = 'inline-flex';
+    } else {
+      statusText.innerHTML = 'パスキー保護: <b>未設定</b>（iPhoneのFace ID / Touch IDで管理画面をロックできます）';
+      regBtn.textContent = 'パスキーを登録';
+      remBtn.style.display = 'none';
+      lockBtn.style.display = 'none';
+    }
+  }
+
+  async function registerPasskey(){
+    if (!window.PublicKeyCredential) {
+      showToast('このブラウザはパスキーに対応していません');
+      return;
+    }
+    try {
+      const userId = randomBytes(16);
+      const challenge = randomBytes(32);
+      const cred = await navigator.credentials.create({
+        publicKey: {
+          challenge: challenge,
+          rp: {
+            name: 'NEON//ARCHIVE Admin',
+            id: location.hostname
+          },
+          user: {
+            id: userId,
+            name: 'admin@neon-archive',
+            displayName: 'NEON//ARCHIVE Admin'
+          },
+          pubKeyCredParams: [
+            { type: 'public-key', alg: -7 },   // ES256 (Apple / iOS standard)
+            { type: 'public-key', alg: -257 }  // RS256
+          ],
+          authenticatorSelection: {
+            authenticatorAttachment: 'platform',
+            residentKey: 'preferred',
+            userVerification: 'required'
+          },
+          timeout: 60000
+        }
+      });
+
+      if (cred && cred.rawId) {
+        const credId = bufToBase64Url(cred.rawId);
+        localStorage.setItem(PASSKEY_KEY, credId);
+        sessionStorage.setItem(UNLOCK_SESSION_KEY, '1');
+        updatePasskeyUI();
+        showToast('パスキーを登録しました！次回からFace ID等でロックされます');
+      }
+    } catch (err) {
+      if (err.name !== 'NotAllowedError') {
+        showToast('パスキー登録エラー: ' + err.message);
+      }
+    }
+  }
+
+  async function authenticatePasskey(){
+    const lockMsg = document.getElementById('lockMsg');
+    let credId = null;
+    try { credId = localStorage.getItem(PASSKEY_KEY); } catch(e) {}
+    if (!credId) {
+      document.getElementById('lockScreen').classList.remove('active');
+      return;
+    }
+
+    lockMsg.textContent = '認証待機中...';
+    try {
+      const challenge = randomBytes(32);
+      const assertion = await navigator.credentials.get({
+        publicKey: {
+          challenge: challenge,
+          rpId: location.hostname,
+          allowCredentials: [{
+            type: 'public-key',
+            id: base64UrlToBuf(credId),
+            transports: ['internal', 'hybrid']
+          }],
+          userVerification: 'required',
+          timeout: 60000
+        }
+      });
+
+      if (assertion) {
+        sessionStorage.setItem(UNLOCK_SESSION_KEY, '1');
+        document.getElementById('lockScreen').classList.remove('active');
+        document.getElementById('adminWrap').style.display = 'block';
+        lockMsg.textContent = '';
+        showToast('ロックを解除しました');
+      }
+    } catch (err) {
+      lockMsg.textContent = '認証がキャンセルされたか失敗しました。もう一度お試しください。';
+    }
+  }
+
+  function initPasskeyGate(){
+    let credId = null;
+    let isUnlocked = false;
+    try {
+      credId = localStorage.getItem(PASSKEY_KEY);
+      isUnlocked = sessionStorage.getItem(UNLOCK_SESSION_KEY) === '1';
+    } catch(e) {}
+
+    updatePasskeyUI();
+
+    if (credId && !isUnlocked) {
+      document.getElementById('adminWrap').style.display = 'none';
+      document.getElementById('lockScreen').classList.add('active');
+    }
+
+    document.getElementById('unlockPasskeyBtn').onclick = authenticatePasskey;
+    document.getElementById('registerPasskeyBtn').onclick = registerPasskey;
+    document.getElementById('removePasskeyBtn').onclick = () => {
+      if (confirm('パスキーロックを解除しますか？')) {
+        localStorage.removeItem(PASSKEY_KEY);
+        updatePasskeyUI();
+        showToast('パスキーロックを解除しました');
+      }
+    };
+    document.getElementById('lockNowBtn').onclick = () => {
+      sessionStorage.removeItem(UNLOCK_SESSION_KEY);
+      document.getElementById('adminWrap').style.display = 'none';
+      document.getElementById('lockScreen').classList.add('active');
+    };
+    document.getElementById('emergencyResetBtn').onclick = () => {
+      if (confirm('保存されているGitHubトークンとパスキー設定をブラウザから消去してロックを解除します。よろしいですか？')) {
+        localStorage.removeItem(PASSKEY_KEY);
+        localStorage.removeItem(AUTH_KEY);
+        sessionStorage.removeItem(UNLOCK_SESSION_KEY);
+        location.reload();
+      }
+    };
+  }
+
+  // --- Main Admin Logic ---
   let state = {
     meta: { version: 'NEON//ARCHIVE v0.05', status: '● SYSTEM ONLINE', kicker: 'PERSONAL WEB TERMINAL', title: 'NEON//ARCHIVE', subtitle: 'A SMALL CORNER OF THE INTERNET.', footer: '© 2026 NEON//ARCHIVE — BUILT IN THE DARK' },
     about: { tag: '// 01 — PROFILE', heading: 'About this archive', description: '', items: [] },
@@ -215,13 +437,6 @@ textarea{min-height:72px;resize:vertical}
     merged.extras = Object.assign({}, state.extras, (loaded && loaded.extras) || {});
     merged.logs = Object.assign({}, state.logs, (loaded && loaded.logs) || {});
     return merged;
-  }
-
-  function showToast(msg){
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2800);
   }
 
   function getAuth(){
@@ -758,6 +973,7 @@ textarea{min-height:72px;resize:vertical}
 
   document.getElementById('reloadLiveBtn').onclick = () => loadFromLive(true);
 
+  initPasskeyGate();
   initAuth();
   try {
     const saved = localStorage.getItem(DRAFT_KEY);
