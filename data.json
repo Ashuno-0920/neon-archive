@@ -140,7 +140,7 @@
     ]
   },
   "bbs": {
-    "enabled": true,
+    "enabled": false,
     "heading": "Message Board",
     "blobId": "019ad3b0-8c4a-7f1e-9b2d-4e8a1c6f3092",
     "note": "初回書き込み時に端末固有の固定IDが裏側で割り当てられます。"
