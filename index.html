@@ -23,12 +23,23 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23080b12'/%3E%3Crect x='4' y='4' width='56' height='56' rx='10' fill='none' stroke='%2353f3ff' stroke-width='3'/%3E%3Ctext x='32' y='41' font-family='monospace' font-size='26' font-weight='bold' fill='%23c5ff66' text-anchor='middle'%3E//%3C/text%3E%3C/svg%3E">
 
 <style>
-:root{--bg:#080b12;--panel:#0d1320;--line:#1b3444;--cyan:#53f3ff;--pink:#ff4fd8;--lime:#c5ff66;--muted:#8295a8;--white:#e8f7ff}
+:root{--bg:#080b12;--glow:#142b3b;--panel:#0d1320;--line:#1b3444;--cyan:#53f3ff;--pink:#ff4fd8;--lime:#c5ff66;--muted:#8295a8;--white:#e8f7ff}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:radial-gradient(ellipse at 50% -15%,#142b3b 0%,var(--bg) 52%);color:var(--white);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;min-height:100vh}
+body{margin:0;background:radial-gradient(ellipse at 50% -15%,var(--glow) 0%,var(--bg) 55%);color:var(--white);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;min-height:100vh;transition:background 1.2s ease}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:10;background:repeating-linear-gradient(to bottom,transparent 0 3px,rgba(0,0,0,.16) 4px);opacity:.28}
 a{color:var(--cyan)}
+
+/* Weather Ambient Canvas Layer */
+#weatherCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.85}
+.wrap,.maint-banner{position:relative;z-index:1}
+
+/* Weather Theme Shifts (Keeping Neon Cyber Vibe) */
+body.weather-clear-day{--glow:#183c52;--bg:#070d16}
+body.weather-clear-night{--glow:#13283d;--bg:#060911}
+body.weather-cloudy{--glow:#1d2736;--bg:#080b11}
+body.weather-rain{--glow:#0e2538;--bg:#050910}
+body.weather-snow{--glow:#1c3547;--bg:#080e17}
 
 /* Maintenance Top Banner */
 .maint-banner{display:none;background:linear-gradient(90deg,#2a0b1e,#1a0a18);border-bottom:1px solid var(--pink);color:#ffd6f4;padding:10px 14px;font-size:11px;text-align:center;letter-spacing:.06em;line-height:1.6}
@@ -54,20 +65,24 @@ a{color:var(--cyan)}
 .kicker{font-size:11px;color:var(--lime);letter-spacing:.25em}
 h1{font-size:clamp(35px,9vw,72px);line-height:1;margin:16px 0 12px;letter-spacing:-.07em;color:var(--cyan);text-shadow:0 0 8px #53f3ff88,0 0 28px #53f3ff44}
 .subtitle{font-size:12px;color:var(--muted);letter-spacing:.12em}
-.clockbox{margin:26px auto 0;padding:16px 18px;max-width:360px;border:1px solid #245365;background:#07111b;border-radius:8px;box-shadow:0 0 24px #53f3ff12,inset 0 0 18px #53f3ff08}
+.clockbox{margin:26px auto 0;padding:16px 18px;max-width:360px;border:1px solid #245365;background:#07111bd9;backdrop-filter:blur(4px);border-radius:8px;box-shadow:0 0 24px #53f3ff12,inset 0 0 18px #53f3ff08}
 .clock-label{font-size:10px;letter-spacing:.2em;color:var(--muted)}
 #clock{display:block;margin:7px 0 3px;font-size:clamp(30px,8vw,42px);font-weight:700;letter-spacing:.08em;color:var(--lime);font-variant-numeric:tabular-nums;text-shadow:0 0 12px #c5ff6680}
 #date{font-size:11px;color:var(--cyan);letter-spacing:.08em}
 
-/* Visitor Counter under Clock */
-.visitor-badge{margin:12px auto 0;padding:9px 14px;max-width:360px;border:1px solid var(--line);background:#08121d;border-radius:6px;font-size:11px;color:#b8c8d5;letter-spacing:.06em;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+/* Status Badges under Clock (Visitor + Local Weather) */
+.hero-badges{margin:12px auto 0;max-width:440px;display:flex;flex-direction:column;gap:7px;align-items:center}
+.visitor-badge,.weather-badge{width:100%;max-width:360px;padding:8px 14px;border:1px solid var(--line);background:#08121dd9;backdrop-filter:blur(4px);border-radius:6px;font-size:11px;color:#b8c8d5;letter-spacing:.06em;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
 .visitor-num{color:var(--pink);font-weight:700;font-size:13px;letter-spacing:.12em;text-shadow:0 0 10px #ff4fd866;font-variant-numeric:tabular-nums}
 .visitor-hit{color:var(--lime);font-size:10px;border:1px solid var(--lime);padding:1px 5px;border-radius:3px;margin-left:2px}
+.weather-badge{font-size:10px;color:var(--muted);letter-spacing:.1em}
+.weather-badge b{color:var(--cyan);font-weight:700}
+.weather-badge .w-temp{color:var(--lime)}
 
 nav{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:22px 0 20px}
-nav button{font:inherit;font-size:11px;letter-spacing:.06em;padding:13px 4px;color:var(--muted);background:#0b1420;border:1px solid var(--line);border-radius:5px;cursor:pointer;transition:.2s}
+nav button{font:inherit;font-size:11px;letter-spacing:.06em;padding:13px 4px;color:var(--muted);background:#0b1420e6;border:1px solid var(--line);border-radius:5px;cursor:pointer;transition:.2s}
 nav button:hover,nav button.active{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 14px #53f3ff22}
-main{border:1px solid var(--line);background:linear-gradient(145deg,#0d1622ee,#090e17ee);border-radius:8px;padding:clamp(18px,4vw,30px);min-height:280px}
+main{border:1px solid var(--line);background:linear-gradient(145deg,#0d1622e6,#090e17eb);backdrop-filter:blur(4px);border-radius:8px;padding:clamp(18px,4vw,30px);min-height:280px}
 .panel{display:none}.panel.active{display:block;animation:appear .25s ease}
 @keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 .section-tag{font-size:10px;color:var(--pink);letter-spacing:.2em}
@@ -173,10 +188,13 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
   .info-grid,.diag-grid{grid-template-columns:1fr}
   .art{min-height:130px}
 }
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}#weatherCanvas{display:none}}
 </style>
 </head>
 <body>
+
+<!-- Dynamic IP-Weather Ambient Canvas -->
+<canvas id="weatherCanvas" aria-hidden="true"></canvas>
 
 <!-- Maintenance Top Banner (Banner Mode) -->
 <div class="maint-banner" id="maintBanner" role="status">
@@ -186,7 +204,7 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
 </div>
 
 <div class="wrap">
-  <div class="topline"><span id="metaVersion">NEON//ARCHIVE v0.07</span><span class="status" id="metaStatus">● SYSTEM ONLINE</span></div>
+  <div class="topline"><span id="metaVersion">NEON//ARCHIVE v0.08</span><span class="status" id="metaStatus">● SYSTEM ONLINE</span></div>
   <header class="hero">
     <div class="kicker" id="metaKicker">PERSONAL WEB TERMINAL</div>
     <h1 id="metaTitle">NEON//ARCHIVE</h1>
@@ -196,11 +214,21 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       <time id="clock">--:--:--</time>
       <div id="date">日付を読み込み中...</div>
     </div>
-    <div class="visitor-badge" aria-live="polite" id="visitorBadge">
-      <span>あなたは</span>
-      <span class="visitor-num" id="globalVisitorNum">-----</span>
-      <span>番目の訪問者です</span>
-      <span class="visitor-hit" id="visitorHitTag" style="display:none">★ KIRIBAN</span>
+    <div class="hero-badges">
+      <div class="visitor-badge" aria-live="polite" id="visitorBadge">
+        <span>あなたは</span>
+        <span class="visitor-num" id="globalVisitorNum">-----</span>
+        <span>番目の訪問者です</span>
+        <span class="visitor-hit" id="visitorHitTag" style="display:none">★ KIRIBAN</span>
+      </div>
+      <div class="weather-badge" id="weatherBadge" style="display:none" aria-live="polite">
+        <span>ENV //</span>
+        <b id="weatherCity">SCANNING</b>
+        <span>·</span>
+        <span class="w-temp" id="weatherTemp">--°C</span>
+        <span>·</span>
+        <span id="weatherCond">SYNCING</span>
+      </div>
     </div>
   </header>
 
@@ -339,6 +367,207 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
   }
   updateClock();
   window.setInterval(updateClock,1000);
+
+  // --- IP Geolocation & Live Weather Reactive Background ---
+  window.NEON_ENV = { city: '', weather: 'clear', temp: null, isDay: false, label: 'CLEAR' };
+
+  (function initWeatherBackground(){
+    const canvas = document.getElementById('weatherCanvas');
+    if (!canvas || !canvas.getContext) return;
+    const ctx = canvas.getContext('2d');
+    let W = 0, H = 0;
+    function resize(){
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    let mode = 'clear'; // 'clear' | 'cloudy' | 'rain' | 'snow' | 'storm'
+    let particles = [];
+    let flashAlpha = 0;
+
+    function buildParticles(type){
+      mode = type;
+      particles = [];
+      const count = type === 'rain' || type === 'storm' ? 95 : type === 'snow' ? 65 : type === 'cloudy' ? 18 : 38;
+      for (let i = 0; i < count; i++) {
+        if (type === 'rain' || type === 'storm') {
+          particles.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            len: 12 + Math.random() * 18,
+            vy: 9 + Math.random() * 7,
+            vx: -1.6 - Math.random() * 0.8,
+            alpha: 0.14 + Math.random() * 0.24
+          });
+        } else if (type === 'snow') {
+          particles.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            r: 1.2 + Math.random() * 2.6,
+            vy: 0.55 + Math.random() * 1.1,
+            phase: Math.random() * Math.PI * 2,
+            alpha: 0.25 + Math.random() * 0.45
+          });
+        } else if (type === 'cloudy') {
+          particles.push({
+            x: Math.random() * W,
+            y: Math.random() * (H * 0.65),
+            r: 90 + Math.random() * 150,
+            vx: 0.12 + Math.random() * 0.2,
+            alpha: 0.025 + Math.random() * 0.03
+          });
+        } else {
+          particles.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            r: 0.8 + Math.random() * 1.7,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.012 + Math.random() * 0.02,
+            tint: Math.random() > 0.25 ? '83,243,255' : '197,255,102'
+          });
+        }
+      }
+    }
+
+    buildParticles('clear');
+
+    function tick(){
+      ctx.clearRect(0, 0, W, H);
+
+      if (mode === 'storm') {
+        if (flashAlpha > 0) {
+          ctx.fillStyle = `rgba(180, 235, 255, ${flashAlpha})`;
+          ctx.fillRect(0, 0, W, H);
+          flashAlpha *= 0.86;
+          if (flashAlpha < 0.005) flashAlpha = 0;
+        } else if (Math.random() < 0.0025) {
+          flashAlpha = 0.14;
+        }
+      }
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        if (mode === 'rain' || mode === 'storm') {
+          ctx.strokeStyle = `rgba(83, 243, 255, ${p.alpha})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x + p.vx * 1.8, p.y + p.len);
+          ctx.stroke();
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y > H) { p.y = -20; p.x = Math.random() * (W + 80); }
+          if (p.x < -40) p.x = W + 20;
+        } else if (mode === 'snow') {
+          p.phase += 0.018;
+          p.x += Math.sin(p.phase) * 0.55;
+          p.y += p.vy;
+          if (p.y > H + 10) { p.y = -10; p.x = Math.random() * W; }
+          ctx.fillStyle = `rgba(218, 248, 255, ${p.alpha})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (mode === 'cloudy') {
+          p.x += p.vx;
+          if (p.x - p.r > W) p.x = -p.r;
+          const grad = ctx.createRadialGradient(p.x, p.y, 10, p.x, p.y, p.r);
+          grad.addColorStop(0, `rgba(130, 175, 210, ${p.alpha})`);
+          grad.addColorStop(1, 'rgba(130, 175, 210, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          p.phase += p.speed;
+          const a = 0.12 + (Math.sin(p.phase) + 1) * 0.22;
+          ctx.fillStyle = `rgba(${p.tint}, ${a.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    function mapWmoWeather(code, isDay){
+      if (code === 0 || code === 1) {
+        return { type: 'clear', label: isDay ? 'CLEAR SKY' : 'CLEAR NIGHT', cls: isDay ? 'weather-clear-day' : 'weather-clear-night' };
+      }
+      if (code === 2 || code === 3 || code === 45 || code === 48) {
+        return { type: 'cloudy', label: code >= 45 ? 'FOG / MIST' : 'CLOUDY', cls: 'weather-cloudy' };
+      }
+      if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
+        return { type: 'snow', label: 'SNOWFALL', cls: 'weather-snow' };
+      }
+      if (code >= 95) {
+        return { type: 'storm', label: 'THUNDERSTORM', cls: 'weather-rain' };
+      }
+      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
+        return { type: 'rain', label: 'RAINY', cls: 'weather-rain' };
+      }
+      return { type: 'clear', label: 'AMBIENT', cls: isDay ? 'weather-clear-day' : 'weather-clear-night' };
+    }
+
+    async function fetchApproxGeo(){
+      try {
+        const r1 = await fetch('https://ipwho.is/');
+        if (r1.ok) {
+          const d1 = await r1.json();
+          if (d1 && d1.success !== false && typeof d1.latitude === 'number') {
+            return { city: d1.city || d1.region || 'LOCAL', lat: d1.latitude, lon: d1.longitude };
+          }
+        }
+      } catch(e) {}
+      try {
+        const r2 = await fetch('https://ipapi.co/json/');
+        if (r2.ok) {
+          const d2 = await r2.json();
+          if (d2 && typeof d2.latitude === 'number') {
+            return { city: d2.city || d2.region || 'LOCAL', lat: d2.latitude, lon: d2.longitude };
+          }
+        }
+      } catch(e) {}
+      return null;
+    }
+
+    (async function syncLocalWeather(){
+      const geo = await fetchApproxGeo();
+      if (!geo) return;
+      try {
+        const wUrl = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(geo.lat)}&longitude=${encodeURIComponent(geo.lon)}&current=temperature_2m,weather_code,is_day&timezone=auto`;
+        const wRes = await fetch(wUrl);
+        if (!wRes.ok) return;
+        const wData = await wRes.json();
+        const cur = wData && wData.current;
+        if (!cur) return;
+
+        const mapped = mapWmoWeather(cur.weather_code, cur.is_day === 1);
+        const tempRounded = Math.round(cur.temperature_2m);
+        const cityUpper = String(geo.city).toUpperCase();
+
+        document.body.classList.remove('weather-clear-day','weather-clear-night','weather-cloudy','weather-rain','weather-snow');
+        document.body.classList.add(mapped.cls);
+        buildParticles(mapped.type);
+
+        window.NEON_ENV = {
+          city: cityUpper,
+          weather: mapped.type,
+          temp: tempRounded,
+          isDay: cur.is_day === 1,
+          label: mapped.label
+        };
+
+        const badge = document.getElementById('weatherBadge');
+        document.getElementById('weatherCity').textContent = cityUpper;
+        document.getElementById('weatherTemp').textContent = `${tempRounded}°C`;
+        document.getElementById('weatherCond').textContent = mapped.label;
+        badge.style.display = 'flex';
+      } catch(e) {}
+    })();
+  })();
 
   const buttons = document.querySelectorAll('nav button');
   const panels = document.querySelectorAll('.panel');
@@ -741,7 +970,6 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       };
     }
 
-    // 05 LOGS (Supports both short updates & long-form modal articles)
     const logList = document.getElementById('logList');
     logList.innerHTML = '';
     const logsData = data.logs || {
@@ -749,7 +977,7 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       heading: 'Activity & Updates',
       note: '管理画面の「05 // LOGS」から更新履歴や長文ノートを追加できます。',
       items: [
-        { date: '2026.11.29', tag: 'SYSTEM', title: 'NEON//ARCHIVE v0.07', text: '長文ノートモーダル・OGPシェアカード・1日1回ターミナル診断を追加しました。' }
+        { date: '2026.11.29', tag: 'SYSTEM', title: 'NEON//ARCHIVE v0.08', text: 'アクセス地域の天気に応じた背景エフェクトを追加しました。' }
       ]
     };
     document.getElementById('logsTag').textContent = logsData.tag || '';
