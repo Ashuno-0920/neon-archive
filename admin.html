@@ -259,6 +259,32 @@ textarea{min-height:72px;resize:vertical}
     <div id="logsList"></div>
   </section>
 
+  <!-- 06 BBS Moderation -->
+  <section>
+    <div class="sec-head">
+      <h2>06 // BBS MODERATION (サイト内掲示板の管理)</h2>
+      <div class="top-actions">
+        <button type="button" id="refreshBbsAdminBtn">書き込み一覧を読込</button>
+        <button type="button" class="lime" id="createNewBbsRoomBtn">新しい専用BBS部屋を発行</button>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>BBS DISPLAY (掲示板の表示切り替え)</label>
+        <select id="bbs_enabled">
+          <option value="true">表示する (06 BBS)</option>
+          <option value="false">非表示にする</option>
+        </select>
+      </div>
+      <div class="field"><label>HEADING (見出し)</label><input id="bbs_heading"></div>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label>STORAGE ROOM ID (掲示板データID)</label><input id="bbs_blob_id" placeholder="自動設定"></div>
+      <div class="field"><label>NOTE (下部メモ)</label><input id="bbs_note"></div>
+    </div>
+    <div id="adminBbsList" style="margin-top:10px"></div>
+  </section>
+
   <section>
     <div class="sec-head">
       <h2>BACKUP // data.json</h2>
@@ -279,6 +305,8 @@ textarea{min-height:72px;resize:vertical}
   const AUTH_KEY = 'neon_archive_gh_auth';
   const PASSKEY_KEY = 'neon_archive_passkey_cred';
   const UNLOCK_SESSION_KEY = 'neon_archive_unlocked';
+  const BBS_STORAGE_URL = 'https://jsonblob.com/api/jsonBlob';
+  const DEFAULT_BLOB_ID = '019ad3b0-8c4a-7f1e-9b2d-4e8a1c6f3092';
 
   function showToast(msg){
     const t = document.getElementById('toast');
@@ -342,15 +370,8 @@ textarea{min-height:72px;resize:vertical}
       const cred = await navigator.credentials.create({
         publicKey: {
           challenge: challenge,
-          rp: {
-            name: 'NEON//ARCHIVE Admin',
-            id: location.hostname
-          },
-          user: {
-            id: userId,
-            name: 'admin@neon-archive',
-            displayName: 'NEON//ARCHIVE Admin'
-          },
+          rp: { name: 'NEON//ARCHIVE Admin', id: location.hostname },
+          user: { id: userId, name: 'admin@neon-archive', displayName: 'NEON//ARCHIVE Admin' },
           pubKeyCredParams: [
             { type: 'public-key', alg: -7 },
             { type: 'public-key', alg: -257 }
@@ -464,13 +485,14 @@ textarea{min-height:72px;resize:vertical}
       eta: '',
       showLinks: true
     },
-    meta: { version: 'NEON//ARCHIVE v0.05', status: '● SYSTEM ONLINE', kicker: 'PERSONAL WEB TERMINAL', title: 'NEON//ARCHIVE', subtitle: 'A SMALL CORNER OF THE INTERNET.', footer: '© 2026 NEON//ARCHIVE — BUILT IN THE DARK' },
+    meta: { version: 'NEON//ARCHIVE v0.06', status: '● SYSTEM ONLINE', kicker: 'PERSONAL WEB TERMINAL', title: 'NEON//ARCHIVE', subtitle: 'A SMALL CORNER OF THE INTERNET.', footer: '© 2026 NEON//ARCHIVE — BUILT IN THE DARK' },
     about: { tag: '// 01 — PROFILE', heading: 'About this archive', description: '', items: [] },
     nowPlaying: { enabled: true, label: 'NOW PLAYING // HEAVY ROTATION', title: '', artist: '', url: '' },
     links: { tag: '// 02 — OUTBOUND', heading: 'Links', note: '', items: [] },
     gallery: { tag: '// 03 — VISUAL LOG', heading: 'Gallery', note: '', items: [] },
     extras: { tag: '// 04 — SYSTEM TOYS', heading: 'Extras', note: '', secretCode: 'neon', secretMessage: '' },
-    logs: { tag: '// 05 — SYSTEM LOGS', heading: 'Activity & Updates', note: '', items: [] }
+    logs: { tag: '// 05 — SYSTEM LOGS', heading: 'Activity & Updates', note: '', items: [] },
+    bbs: { enabled: true, heading: 'Message Board', blobId: DEFAULT_BLOB_ID, note: '初回書き込み時に端末固有の固定IDが裏側で割り当てられます。' }
   };
 
   function ensureDefaults(loaded){
@@ -483,6 +505,7 @@ textarea{min-height:72px;resize:vertical}
     merged.gallery = Object.assign({}, state.gallery, (loaded && loaded.gallery) || {});
     merged.extras = Object.assign({}, state.extras, (loaded && loaded.extras) || {});
     merged.logs = Object.assign({}, state.logs, (loaded && loaded.logs) || {});
+    merged.bbs = Object.assign({}, state.bbs, (loaded && loaded.bbs) || {});
     return merged;
   }
 
@@ -558,13 +581,8 @@ textarea{min-height:72px;resize:vertical}
           let w = img.naturalWidth;
           let h = img.naturalHeight;
           if (w > maxEdge || h > maxEdge) {
-            if (w >= h) {
-              h = Math.round(h * (maxEdge / w));
-              w = maxEdge;
-            } else {
-              w = Math.round(w * (maxEdge / h));
-              h = maxEdge;
-            }
+            if (w >= h) { h = Math.round(h * (maxEdge / w)); w = maxEdge; }
+            else { w = Math.round(w * (maxEdge / h)); h = maxEdge; }
           }
           const canvas = document.createElement('canvas');
           canvas.width = w;
@@ -717,6 +735,73 @@ textarea{min-height:72px;resize:vertical}
 
   document.getElementById('deployBtn').onclick = deployToGitHub;
   document.getElementById('deployBtnTop').onclick = deployToGitHub;
+
+  // --- BBS Admin Moderation ---
+  async function loadAdminBbsPosts(){
+    const wrap = document.getElementById('adminBbsList');
+    const blobId = (state.bbs && state.bbs.blobId) || DEFAULT_BLOB_ID;
+    wrap.innerHTML = '<div class="sub">書き込みを読み込み中...</div>';
+    try {
+      const res = await fetch(`${BBS_STORAGE_URL}/${blobId}?t=${Date.now()}`, {
+        headers: { 'Accept': 'application/json' }
+      });
+      if (!res.ok) throw new Error();
+      const data = await res.json();
+      const posts = Array.isArray(data.posts) ? data.posts : [];
+      wrap.innerHTML = '';
+      if (posts.length === 0) {
+        wrap.innerHTML = '<div class="sub">現在書き込みはありません。</div>';
+        return;
+      }
+      posts.forEach((p, idx) => {
+        const card = document.createElement('div');
+        card.className = 'item-card';
+        card.innerHTML = `
+          <div class="item-top">
+            <span>${p.name || '名無しさん'} (ID:${p.uid || '?'}) — ${p.time || ''}</span>
+            <button type="button" class="danger">この書き込みを削除</button>
+          </div>
+          <div style="font-family:system-ui,sans-serif;font-size:13px;color:#d6e4f0;white-space:pre-wrap">${p.text || ''}</div>
+        `;
+        card.querySelector('.danger').onclick = async () => {
+          if (!confirm('この書き込みを削除しますか？')) return;
+          const next = posts.filter((_, i) => i !== idx);
+          await fetch(`${BBS_STORAGE_URL}/${blobId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ posts: next })
+          });
+          showToast('書き込みを削除しました');
+          loadAdminBbsPosts();
+        };
+        wrap.appendChild(card);
+      });
+    } catch(e) {
+      wrap.innerHTML = '<div class="sub">まだ投稿データがありません。「新しい専用BBS部屋を発行」を押すと初期化できます。</div>';
+    }
+  }
+
+  document.getElementById('refreshBbsAdminBtn').onclick = loadAdminBbsPosts;
+  document.getElementById('createNewBbsRoomBtn').onclick = async () => {
+    try {
+      const res = await fetch(BBS_STORAGE_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ posts: [] })
+      });
+      const loc = res.headers.get('Location') || '';
+      const newId = loc.split('/').pop();
+      if (newId) {
+        state.bbs.blobId = newId;
+        document.getElementById('bbs_blob_id').value = newId;
+        syncOutput();
+        showToast('専用BBS部屋を発行しました！「GitHubに保存してデプロイ」で確定します');
+        loadAdminBbsPosts();
+      }
+    } catch(e) {
+      showToast('発行に失敗しました');
+    }
+  };
 
   function syncOutput(){
     const json = JSON.stringify(state, null, 2);
@@ -974,6 +1059,13 @@ textarea{min-height:72px;resize:vertical}
 
     bindInput('logs_heading', () => state.logs.heading, v => state.logs.heading = v);
     bindInput('logs_note', () => state.logs.note, v => state.logs.note = v);
+
+    const bbsSel = document.getElementById('bbs_enabled');
+    bbsSel.value = state.bbs.enabled === false ? 'false' : 'true';
+    bbsSel.onchange = () => { state.bbs.enabled = bbsSel.value === 'true'; syncOutput(); };
+    bindInput('bbs_heading', () => state.bbs.heading, v => state.bbs.heading = v);
+    bindInput('bbs_blob_id', () => state.bbs.blobId, v => state.bbs.blobId = v);
+    bindInput('bbs_note', () => state.bbs.note, v => state.bbs.note = v);
 
     renderAboutItems();
     renderLinkItems();
