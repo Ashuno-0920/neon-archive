@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<title>CAT ROOM // NEON//ARCHIVE</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23080b12'/%3E%3Crect x='4' y='4' width='56' height='56' rx='10' fill='none' stroke='%2353f3ff' stroke-width='3'/%3E%3Ctext x='32' y='41' font-family='monospace' font-size='26' font-weight='bold' fill='%23c5ff66' text-anchor='middle'%3E//%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#080b12;--glow:#142b3b;--panel:#0d1320;--line:#1b3444;--cyan:#53f3ff;--pink:#ff4fd8;--lime:#c5ff66;--muted:#8295a8;--white:#e8f7ff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -15%,var(--glow) 0%,var(--bg) 55%);color:var(--white);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;min-height:100vh;transition:background 1.2s ease}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:10;background:repeating-linear-gradient(to bottom,transparent 0 3px,rgba(0,0,0,.16) 4px);opacity:.28}
+#weatherCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.85}
+.wrap{position:relative;z-index:1;width:min(820px,calc(100% - 28px));margin:auto;padding:24px 0 48px}
+
+body.weather-clear-day{--glow:#183c52;--bg:#070d16}
+body.weather-clear-night{--glow:#13283d;--bg:#060911}
+body.weather-cloudy{--glow:#1d2736;--bg:#080b11}
+body.weather-rain{--glow:#0e2538;--bg:#050910}
+body.weather-snow{--glow:#1c3547;--bg:#080e17}
+
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:20px;flex-wrap:wrap}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border:1px solid var(--cyan);border-radius:5px;background:#091420;color:var(--cyan);text-decoration:none;font-size:11px;letter-spacing:.08em;transition:.2s}
+.back-btn:hover{background:#53f3ff18;box-shadow:0 0 14px #53f3ff22}
+.env-pill{font-size:10px;color:var(--muted);letter-spacing:.1em}
+.env-pill b{color:var(--lime)}
+
+.room-card{border:1px solid var(--line);background:linear-gradient(145deg,#0d1622e8,#090e17ee);backdrop-filter:blur(4px);border-radius:10px;padding:clamp(18px,4vw,28px);box-shadow:0 0 30px #53f3ff10}
+.room-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.section-tag{font-size:10px;color:var(--pink);letter-spacing:.2em}
+h1{margin:6px 0 4px;font-size:clamp(22px,5vw,30px);color:var(--cyan);letter-spacing:.04em}
+.cat-bio{font-family:system-ui,sans-serif;font-size:13px;color:#b8c8d5;margin:0}
+.lv-badge{padding:8px 14px;border:1px solid var(--lime);background:#0a1914;border-radius:6px;text-align:right}
+.lv-badge b{display:block;font-size:14px;color:var(--lime);letter-spacing:.08em}
+.lv-badge span{font-size:10px;color:var(--muted)}
+
+/* Cat Stage */
+.stage{position:relative;margin:16px 0;padding:22px 16px 18px;border:1px solid #22475a;border-radius:8px;background:radial-gradient(circle at 50% 65%,#13283a 0%,#060b12 75%);text-align:center;overflow:hidden}
+.speech-bubble{display:inline-block;max-width:92%;padding:10px 16px;border:1px solid var(--cyan);background:#07131fe6;border-radius:18px;font-family:system-ui,sans-serif;font-size:13px;color:var(--white);line-height:1.5;margin-bottom:14px;position:relative;box-shadow:0 0 16px #53f3ff22}
+.speech-bubble:after{content:"";position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);border-width:7px 7px 0;border-style:solid;border-color:var(--cyan) transparent transparent}
+
+.cat-sprite-wrap{position:relative;width:160px;height:140px;margin:0 auto;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.cat-svg{width:100%;height:100%;filter:drop-shadow(0 0 12px #53f3ff44);animation:catBreathe 2.8s ease-in-out infinite}
+.cat-sprite-wrap.happy .cat-svg{animation:catJump .45s ease}
+@keyframes catBreathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes catJump{0%{transform:translateY(0) scale(1)}40%{transform:translateY(-16px) scale(1.05)}100%{transform:translateY(0) scale(1)}}
+
+.float-fx{position:absolute;left:50%;top:35%;transform:translate(-50%,-50%);font-size:20px;pointer-events:none;animation:fxRise .95s ease-out forwards}
+@keyframes fxRise{0%{opacity:1;transform:translate(-50%,0) scale(.8)}100%{opacity:0;transform:translate(-50%,-48px) scale(1.25)}}
+
+.stage-hint{font-size:10px;color:var(--muted);margin-top:8px;letter-spacing:.08em}
+
+/* Status Gauges */
+.gauges{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:16px 0}
+.gauge-box{padding:12px 14px;border:1px solid var(--line);background:#08111b;border-radius:6px}
+.gauge-top{display:flex;justify-content:space-between;font-size:11px;margin-bottom:7px}
+.gauge-top b{color:var(--cyan);letter-spacing:.08em}
+.gauge-top span{color:var(--lime);font-weight:700}
+.bar-bg{height:8px;background:#04080e;border-radius:4px;overflow:hidden;border:1px solid #162b38}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--lime));width:70%;transition:width .4s ease}
+.bar-fill.mood{background:linear-gradient(90deg,var(--pink),#ff9ce9)}
+
+/* Nickname & Action Controls */
+.care-panel{padding:16px;border:1px solid #244a5e;background:#08121d;border-radius:8px;margin-top:16px}
+.nick-row{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.nick-row label{font-size:10px;color:var(--muted);letter-spacing:.1em}
+.nick-input{flex:1;min-width:180px;background:#050a10;border:1px solid var(--line);color:var(--white);padding:9px 12px;border-radius:5px;font-family:system-ui,sans-serif;font-size:13px}
+.nick-input:focus{outline:none;border-color:var(--cyan)}
+.action-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.act-btn{padding:13px 10px;border:1px solid var(--cyan);background:#0b1826;color:var(--white);border-radius:6px;font:inherit;font-size:12px;cursor:pointer;transition:.2s;display:flex;flex-direction:column;align-items:center;gap:4px}
+.act-btn:hover:not(:disabled){background:#53f3ff1a;border-color:var(--lime);transform:translateY(-1px)}
+.act-btn:disabled{opacity:.45;cursor:not-allowed}
+.act-btn b{color:var(--cyan);font-size:12px}
+.act-btn small{font-size:10px;color:var(--muted)}
+.care-status{margin-top:10px;font-size:11px;color:var(--lime);min-height:16px;text-align:center}
+
+/* Shared Care Log Timeline */
+.log-section{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.log-head-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.log-head-row h2{margin:0;font-size:14px;color:var(--cyan);letter-spacing:.1em}
+.refresh-mini{background:transparent;border:1px solid var(--line);color:var(--muted);font:inherit;font-size:10px;padding:5px 10px;border-radius:4px;cursor:pointer}
+.refresh-mini:hover{border-color:var(--cyan);color:var(--cyan)}
+.care-list{display:grid;gap:8px}
+.care-item{padding:10px 13px;border:1px solid var(--line);border-left:2px solid var(--pink);background:#070f18;border-radius:5px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px}
+.care-actor{font-family:system-ui,sans-serif;color:#dce8f2}
+.care-actor b{color:var(--cyan)}
+.care-region{color:var(--muted);font-size:10px;margin-left:4px}
+.care-time{color:var(--muted);font-size:10px}
+
+footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;padding-top:24px}
+@media(max-width:560px){
+  .gauges,.action-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}#weatherCanvas{display:none}}
+</style>
+</head>
+<body>
+
+<canvas id="weatherCanvas" aria-hidden="true"></canvas>
+
+<div class="wrap">
+  <div class="topbar">
+    <a class="back-btn" href="./index.html">← BACK TO TERMINAL</a>
+    <div class="env-pill" id="envPill">ROOM ENV // <b>SYNCING...</b></div>
+  </div>
+
+  <div class="room-card">
+    <div class="room-head">
+      <div>
+        <div class="section-tag">// SUB-TERMINAL — SHARED PET ROOM</div>
+        <h1 id="catName">BYTE // サイバー猫</h1>
+        <p class="cat-bio" id="catBio">ターミナルの奥に住み着いたデータ猫。訪問者みんなで餌をあげたり遊んだりして育てられます。</p>
+      </div>
+      <div class="lv-badge">
+        <b id="catRank">LV.1 // STRAY</b>
+        <span id="totalCareText">TOTAL CARE: ---</span>
+      </div>
+    </div>
+
+    <!-- Interactive Cat Stage -->
+    <div class="stage">
+      <div class="speech-bubble" id="catSpeech">……システム起動中。誰か来たのかニャ？</div>
+      <div class="cat-sprite-wrap" id="catSprite" role="button" tabindex="0" title="タップしてなでる">
+        <!-- Pixel-Cyber SVG Cat -->
+        <svg class="cat-svg" viewBox="0 0 160 140" xmlns="http://www.w3.org/2000/svg">
+          <!-- Tail -->
+          <path d="M118 96 Q146 82 142 56 Q140 44 132 48" fill="none" stroke="#53f3ff" stroke-width="6" stroke-linecap="round"/>
+          <!-- Body -->
+          <rect x="48" y="68" width="64" height="48" rx="18" fill="#0d1b2a" stroke="#53f3ff" stroke-width="3"/>
+          <!-- Collar -->
+          <rect x="54" y="66" width="52" height="7" rx="3" fill="#ff4fd8"/>
+          <circle cx="80" cy="73" r="4" fill="#c5ff66"/>
+          <!-- Head -->
+          <rect x="42" y="26" width="76" height="50" rx="18" fill="#0d1b2a" stroke="#53f3ff" stroke-width="3"/>
+          <!-- Left Ear -->
+          <polygon points="46,34 40,8 64,26" fill="#0d1b2a" stroke="#53f3ff" stroke-width="3" stroke-linejoin="round"/>
+          <polygon points="49,29 45,15 59,26" fill="#ff4fd8"/>
+          <!-- Right Ear -->
+          <polygon points="114,34 120,8 96,26" fill="#0d1b2a" stroke="#53f3ff" stroke-width="3" stroke-linejoin="round"/>
+          <polygon points="111,29 115,15 101,26" fill="#ff4fd8"/>
+          <!-- Eyes (Normal vs Happy) -->
+          <g id="eyesNormal">
+            <ellipse cx="63" cy="50" rx="6" ry="7" fill="#c5ff66"/>
+            <ellipse cx="97" cy="50" rx="6" ry="7" fill="#c5ff66"/>
+            <circle cx="65" cy="48" r="2" fill="#ffffff"/>
+            <circle cx="99" cy="48" r="2" fill="#ffffff"/>
+          </g>
+          <g id="eyesHappy" style="display:none">
+            <path d="M56 51 Q63 43 70 51" fill="none" stroke="#c5ff66" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M90 51 Q97 43 104 51" fill="none" stroke="#c5ff66" stroke-width="3.5" stroke-linecap="round"/>
+          </g>
+          <!-- Nose & Mouth -->
+          <polygon points="77,57 83,57 80,61" fill="#ff4fd8"/>
+          <path d="M73 63 Q77 67 80 62 Q83 67 87 63" fill="none" stroke="#e8f7ff" stroke-width="2" stroke-linecap="round"/>
+          <!-- Whiskers -->
+          <line x1="26" y1="48" x2="40" y2="50" stroke="#53f3ff" stroke-width="2" stroke-linecap="round"/>
+          <line x1="26" y1="56" x2="40" y2="55" stroke="#53f3ff" stroke-width="2" stroke-linecap="round"/>
+          <line x1="120" y1="50" x2="134" y2="48" stroke="#53f3ff" stroke-width="2" stroke-linecap="round"/>
+          <line x1="120" y1="55" x2="134" y2="56" stroke="#53f3ff" stroke-width="2" stroke-linecap="round"/>
+          <!-- Paws -->
+          <rect x="56" y="110" width="16" height="10" rx="5" fill="#0d1b2a" stroke="#53f3ff" stroke-width="2.5"/>
+          <rect x="88" y="110" width="16" height="10" rx="5" fill="#0d1b2a" stroke="#53f3ff" stroke-width="2.5"/>
+        </svg>
+      </div>
+      <div class="stage-hint">※ 猫をタップするか、下のボタンでお世話できます</div>
+    </div>
+
+    <!-- Shared Gauges -->
+    <div class="gauges">
+      <div class="gauge-box">
+        <div class="gauge-top"><b>HUNGER // 満腹度</b><span id="hungerVal">--%</span></div>
+        <div class="bar-bg"><div class="bar-fill" id="hungerBar"></div></div>
+      </div>
+      <div class="gauge-box">
+        <div class="gauge-top"><b>MOOD // ごきげん</b><span id="moodVal">--%</span></div>
+        <div class="bar-bg"><div class="bar-fill mood" id="moodBar"></div></div>
+      </div>
+    </div>
+
+    <!-- Care Actions -->
+    <div class="care-panel">
+      <div class="nick-row">
+        <label for="nickInput">NICKNAME (任意):</label>
+        <input type="text" id="nickInput" class="nick-input" maxlength="16" placeholder="空欄なら「名無しの訪問者」になります">
+      </div>
+      <div class="action-grid">
+        <button type="button" class="act-btn" id="btnFeed">
+          <b>🐟 餌をあげる</b>
+          <small>満腹度 +25 / EXP +1</small>
+        </button>
+        <button type="button" class="act-btn" id="btnPet">
+          <b>✋ なでる</b>
+          <small>ごきげん +20 / EXP +1</small>
+        </button>
+        <button type="button" class="act-btn" id="btnPlay">
+          <b>🧶 遊ぶ</b>
+          <small>ごきげん +25 / 満腹 -5</small>
+        </button>
+      </div>
+      <div class="care-status" id="careStatus">みんなでお世話データを同期中...</div>
+    </div>
+
+    <!-- Shared Care Log -->
+    <div class="log-section">
+      <div class="log-head-row">
+        <h2>RECENT CARE LOG // みんなのお世話履歴</h2>
+        <button type="button" class="refresh-mini" id="refreshLogBtn">↻ 更新</button>
+      </div>
+      <div class="care-list" id="careList">
+        <div class="env-pill">履歴を読み込み中...</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>© 2026 NEON//ARCHIVE — SHARED CAT SUB-TERMINAL</footer>
+</div>
+
+<script>
+(function(){
+  const NICK_KEY = 'neon_cat_nickname';
+  const COOLDOWN_KEY = 'neon_cat_last_action_ts';
+  const STORAGE_URL = 'https://jsonblob.com/api/jsonBlob';
+  let blobId = '019ad3c8-4f21-7a90-8c3e-9d12b5e74108';
+
+  let envInfo = { city: '', weather: 'clear', temp: null, label: 'AMBIENT' };
+  let petState = {
+    hunger: 72,
+    mood: 80,
+    totalCare: 1,
+    updatedAt: Date.now(),
+    logs: []
+  };
+
+  // Load saved nickname
+  const nickInput = document.getElementById('nickInput');
+  try {
+    const savedNick = localStorage.getItem(NICK_KEY);
+    if (savedNick) nickInput.value = savedNick;
+  } catch(e) {}
+  nickInput.addEventListener('input', () => {
+    try { localStorage.setItem(NICK_KEY, nickInput.value.trim()); } catch(e) {}
+  });
+
+  // --- IP Geolocation & Weather Sync ---
+  (function initWeather(){
+    const canvas = document.getElementById('weatherCanvas');
+    const ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
+    let W = 0, H = 0, mode = 'clear', particles = [];
+
+    function resize(){
+      if (!canvas) return;
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    function buildParticles(type){
+      mode = type;
+      particles = [];
+      const count = type === 'rain' ? 85 : type === 'snow' ? 60 : 34;
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: 1 + Math.random() * 2.2,
+          vy: type === 'rain' ? 10 + Math.random() * 6 : 0.6 + Math.random() * 1,
+          vx: type === 'rain' ? -1.8 : 0,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.2 + Math.random() * 0.4
+        });
+      }
+    }
+    buildParticles('clear');
+
+    if (ctx) {
+      function tick(){
+        ctx.clearRect(0, 0, W, H);
+        particles.forEach(p => {
+          if (mode === 'rain') {
+            ctx.strokeStyle = `rgba(83,243,255,${p.alpha * 0.6})`;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p.x + p.vx * 2, p.y + 14);
+            ctx.stroke();
+            p.x += p.vx; p.y += p.vy;
+            if (p.y > H) { p.y = -15; p.x = Math.random() * W; }
+          } else if (mode === 'snow') {
+            p.phase += 0.02;
+            p.x += Math.sin(p.phase) * 0.5;
+            p.y += p.vy;
+            if (p.y > H) { p.y = -10; p.x = Math.random() * W; }
+            ctx.fillStyle = `rgba(220,248,255,${p.alpha})`;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+          } else {
+            p.phase += 0.015;
+            const a = 0.12 + (Math.sin(p.phase) + 1) * 0.18;
+            ctx.fillStyle = `rgba(83,243,255,${a})`;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+          }
+        });
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    (async function fetchGeoWeather(){
+      try {
+        const r = await fetch('https://ipwho.is/');
+        const g = await r.json();
+        if (!g || g.success === false || typeof g.latitude !== 'number') return;
+        const city = String(g.city || g.region || 'LOCAL').toUpperCase();
+        const wRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.latitude}&longitude=${g.longitude}&current=temperature_2m,weather_code,is_day&timezone=auto`);
+        const wData = await wRes.json();
+        const cur = wData && wData.current;
+        if (!cur) return;
+
+        const code = cur.weather_code;
+        let type = 'clear', label = cur.is_day ? 'CLEAR' : 'NIGHT', cls = cur.is_day ? 'weather-clear-day' : 'weather-clear-night';
+        if ((code >= 71 && code <= 77) || code === 85 || code === 86) { type = 'snow'; label = 'SNOW'; cls = 'weather-snow'; }
+        else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95) { type = 'rain'; label = 'RAIN'; cls = 'weather-rain'; }
+        else if (code === 2 || code === 3 || code === 45 || code === 48) { type = 'cloudy'; label = 'CLOUDY'; cls = 'weather-cloudy'; }
+
+        document.body.classList.add(cls);
+        buildParticles(type);
+        const temp = Math.round(cur.temperature_2m);
+        envInfo = { city, weather: type, temp, label };
+        document.getElementById('envPill').innerHTML = `YOUR ENV // <b>${city} · ${temp}°C · ${label}</b>`;
+        updateSpeechByState();
+      } catch(e) {
+        document.getElementById('envPill').innerHTML = `ROOM ENV // <b>ONLINE</b>`;
+      }
+    })();
+  })();
+
+  function getRankTitle(care){
+    if (care >= 200) return 'CYBER GUARDIAN // 守護神';
+    if (care >= 80) return 'TERMINAL MASTER // 主';
+    if (care >= 30) return 'NEON PARTNER // 相棒';
+    if (care >= 10) return 'DATA KITTEN // 見習い';
+    return 'STRAY BYTE // 野良データ猫';
+  }
+
+  function applyTimeDecay(raw){
+    const now = Date.now();
+    const last = raw.updatedAt || now;
+    const elapsedHours = Math.max(0, (now - last) / 3600000);
+    // Slowly gets hungry over hours (-3 per hour)
+    const decayedHunger = Math.max(10, Math.min(100, Math.round((raw.hunger ?? 70) - elapsedHours * 3)));
+    const decayedMood = Math.max(15, Math.min(100, Math.round((raw.mood ?? 75) - elapsedHours * 2)));
+    return {
+      hunger: decayedHunger,
+      mood: decayedMood,
+      totalCare: raw.totalCare || 1,
+      updatedAt: last,
+      logs: Array.isArray(raw.logs) ? raw.logs : []
+    };
+  }
+
+  function updateSpeechByState(customText){
+    const speechEl = document.getElementById('catSpeech');
+    if (customText) {
+      speechEl.textContent = customText;
+      return;
+    }
+    if (petState.hunger <= 30) {
+      speechEl.textContent = 'お腹が空いてデータ処理速度が落ちてるニャ……🐟';
+    } else if (envInfo.weather === 'snow') {
+      speechEl.textContent = `${envInfo.city || '外'}は雪が降ってるみたいだニャ。サーバーの排熱で丸くなるニャ…❄️`;
+    } else if (envInfo.weather === 'rain') {
+      speechEl.textContent = `${envInfo.city || '外'}は雨音ノイズが心地いいニャ。ゆっくりしていってニャ☔`;
+    } else if (petState.mood >= 85) {
+      speechEl.textContent = 'みんながお世話してくれてごきげんだニャ！ゴロゴロ…♪';
+    } else {
+      speechEl.textContent = '今日もターミナルをパトロール中だニャ。なでてくれてもいいんだニャ？';
+    }
+  }
+
+  function renderPetUI(){
+    const lv = Math.floor((petState.totalCare || 1) / 5) + 1;
+    document.getElementById('catRank').textContent = `LV.${lv} // ${getRankTitle(petState.totalCare)}`;
+    document.getElementById('totalCareText').textContent = `TOTAL CARE: ${petState.totalCare} 回`;
+
+    document.getElementById('hungerVal').textContent = `${petState.hunger}%`;
+    document.getElementById('hungerBar').style.width = `${petState.hunger}%`;
+    document.getElementById('moodVal').textContent = `${petState.mood}%`;
+    document.getElementById('moodBar').style.width = `${petState.mood}%`;
+
+    const list = document.getElementById('careList');
+    list.innerHTML = '';
+    if (!petState.logs || petState.logs.length === 0) {
+      list.innerHTML = '<div class="env-pill">まだお世話記録がありません。最初の餌をあげてみよう！</div>';
+      return;
+    }
+    petState.logs.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'care-item';
+      const left = document.createElement('div');
+      left.className = 'care-actor';
+
+      const b = document.createElement('b');
+      b.textContent = item.nick || '名無しの訪問者';
+      left.appendChild(b);
+
+      if (item.city) {
+        const reg = document.createElement('span');
+        reg.className = 'care-region';
+        reg.textContent = `(${item.city})`;
+        left.appendChild(reg);
+      }
+
+      const actSpan = document.createElement('span');
+      actSpan.textContent = ` が ${item.action}`;
+      left.appendChild(actSpan);
+
+      const time = document.createElement('span');
+      time.className = 'care-time';
+      time.textContent = item.time || '';
+
+      row.append(left, time);
+      list.appendChild(row);
+    });
+  }
+
+  function triggerReactionAnim(emoji, speech){
+    const sprite = document.getElementById('catSprite');
+    const eyesN = document.getElementById('eyesNormal');
+    const eyesH = document.getElementById('eyesHappy');
+
+    sprite.classList.remove('happy');
+    void sprite.offsetWidth;
+    sprite.classList.add('happy');
+
+    eyesN.style.display = 'none';
+    eyesH.style.display = 'block';
+    setTimeout(() => {
+      eyesN.style.display = 'block';
+      eyesH.style.display = 'none';
+    }, 1400);
+
+    const fx = document.createElement('div');
+    fx.className = 'float-fx';
+    fx.textContent = emoji;
+    sprite.appendChild(fx);
+    setTimeout(() => fx.remove(), 1000);
+
+    updateSpeechByState(speech);
+  }
+
+  async function syncPetState(){
+    const statusEl = document.getElementById('careStatus');
+    try {
+      const res = await fetch(`${STORAGE_URL}/${blobId}?t=${Date.now()}`, {
+        headers: { 'Accept': 'application/json' }
+      });
+      if (res.status === 404) {
+        await fetch(STORAGE_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(petState)
+        }).then(r => {
+          const loc = r.headers.get('Location') || '';
+          const id = loc.split('/').pop();
+          if (id) blobId = id;
+        }).catch(() => {});
+      } else if (res.ok) {
+        const data = await res.json();
+        petState = applyTimeDecay(data);
+      }
+      renderPetUI();
+      updateSpeechByState();
+      statusEl.textContent = '✔ リアルタイム共有中（誰かがお世話すると全員に反映されます）';
+    } catch(e) {
+      renderPetUI();
+      statusEl.textContent = 'オフラインモードで表示中';
+    }
+  }
+
+  function formatJstTime(){
+    try {
+      return new Intl.DateTimeFormat('ja-JP', {
+        timeZone: 'Asia/Tokyo', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+      }).format(new Date());
+    } catch(e) {
+      const d = new Date();
+      return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
+    }
+  }
+
+  async function performCare(type){
+    const statusEl = document.getElementById('careStatus');
+    const now = Date.now();
+    let lastTs = 0;
+    try { lastTs = parseInt(localStorage.getItem(COOLDOWN_KEY) || '0', 10) || 0; } catch(e) {}
+    const waitSec = Math.ceil((15000 - (now - lastTs)) / 1000);
+    if (waitSec > 0) {
+      statusEl.style.color = 'var(--pink)';
+      statusEl.textContent = `連続お世話制限中: あと ${waitSec} 秒待ってからどうぞ！`;
+      return;
+    }
+
+    const btns = [document.getElementById('btnFeed'), document.getElementById('btnPet'), document.getElementById('btnPlay')];
+    btns.forEach(b => b.disabled = true);
+
+    const nick = nickInput.value.trim().slice(0, 16) || '名無しの訪問者';
+    let actionLabel = '', emoji = '💖', reply = '';
+
+    if (type === 'feed') {
+      petState.hunger = Math.min(100, petState.hunger + 25);
+      petState.mood = Math.min(100, petState.mood + 5);
+      actionLabel = '🐟 ネオンフィッシュをあげた！';
+      emoji = '🐟';
+      reply = `${nick}、美味しいお魚ありがとうニャ！エネルギー充電完了だニャ！`;
+    } else if (type === 'pet') {
+      petState.mood = Math.min(100, petState.mood + 20);
+      actionLabel = '✋ 優しくなでた！';
+      emoji = '💖';
+      reply = `ゴロゴロ……${nick}の手はあったかいニャ〜♪`;
+    } else {
+      petState.mood = Math.min(100, petState.mood + 25);
+      petState.hunger = Math.max(10, petState.hunger - 5);
+      actionLabel = '🧶 レーザーポインターで遊んだ！';
+      emoji = '✨';
+      reply = `ニャッ！光の点、捕まえたと思ったのに消えたニャー！`;
+    }
+
+    petState.totalCare = (petState.totalCare || 0) + 1;
+    petState.updatedAt = Date.now();
+    petState.logs = [{
+      nick: nick,
+      city: envInfo.city || '',
+      action: actionLabel,
+      time: formatJstTime()
+    }, ...(petState.logs || [])].slice(0, 30);
+
+    triggerReactionAnim(emoji, reply);
+    renderPetUI();
+
+    try {
+      await fetch(`${STORAGE_URL}/${blobId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(petState)
+      });
+      try { localStorage.setItem(COOLDOWN_KEY, String(Date.now())); } catch(e) {}
+      statusEl.style.color = 'var(--lime)';
+      statusEl.textContent = `✔ 記録しました！（${nick}のお世話が全員の画面に反映されました）`;
+    } catch(e) {
+      statusEl.style.color = 'var(--pink)';
+      statusEl.textContent = '通信エラーのためローカルのみ反映されました';
+    } finally {
+      btns.forEach(b => b.disabled = false);
+    }
+  }
+
+  document.getElementById('btnFeed').onclick = () => performCare('feed');
+  document.getElementById('btnPet').onclick = () => performCare('pet');
+  document.getElementById('btnPlay').onclick = () => performCare('play');
+  document.getElementById('catSprite').onclick = () => performCare('pet');
+  document.getElementById('refreshLogBtn').onclick = () => {
+    document.getElementById('careStatus').textContent = '最新データを取得中...';
+    syncPetState();
+  };
+
+  fetch('./data.json?t=' + Date.now())
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+      if (data && data.cat) {
+        if (data.cat.name) document.getElementById('catName').textContent = data.cat.name;
+        if (data.cat.bio) document.getElementById('catBio').textContent = data.cat.bio;
+        if (data.cat.blobId) blobId = data.cat.blobId;
+      }
+      syncPetState();
+    })
+    .catch(() => syncPetState());
+})();
+</script>
+</body>
+</html>
