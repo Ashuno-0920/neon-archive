@@ -1,6 +1,6 @@
 {
   "meta": {
-    "version": "NEON//ARCHIVE v.0.56.1v1",
+    "version": "NEON//ARCHIVE v.0.56.1v2",
     "status": "● SYSTEM ONLINE",
     "kicker": "PERSONAL WEB TERMINAL",
     "title": "NEON//ARCHIVE",
@@ -105,6 +105,11 @@
     "heading": "Activity & Updates",
     "note": "バグ修正・更新記録",
     "items": [
+      {
+        "date": "2026.11.29",
+        "tag": "LOG/v.0.56.1v2",
+        "text": "・管理画面のセキュリティを強化(テスト段階)"
+      },
       {
         "date": "2026.11.29",
         "tag": "LOG/v.0.56.1v1",
