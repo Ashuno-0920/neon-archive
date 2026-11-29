@@ -7,7 +7,7 @@
     "showLinks": true
   },
   "meta": {
-    "version": "NEON//ARCHIVE v.0.56.2",
+    "version": "NEON//ARCHIVE v.0.56.3",
     "status": "● SYSTEM ONLINE",
     "kicker": "PERSONAL WEB TERMINAL",
     "title": "NEON//ARCHIVE",
@@ -114,6 +114,11 @@
     "items": [
       {
         "date": "2026.11.29",
+        "tag": "LOG/v.0.56.3",
+        "text": "・簡易掲示板を実装\n・微量のバグ改善"
+      },
+      {
+        "date": "2026.11.29",
         "tag": "LOG/v.0.56.2",
         "text": "・本バージョンよりテスト公開開始\n・メンテナンスモードを実装\n・皆さん当サイトをお楽しみください"
       },
@@ -133,5 +138,11 @@
         "text": "・好きなミュージックを表示できるように仕様変更\n・本バージョンより更新ログなども表記\n・細かな描画バグ改善"
       }
     ]
+  },
+  "bbs": {
+    "enabled": true,
+    "heading": "Message Board",
+    "blobId": "019ad3b0-8c4a-7f1e-9b2d-4e8a1c6f3092",
+    "note": "初回書き込み時に端末固有の固定IDが裏側で割り当てられます。"
   }
 }
