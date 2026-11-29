@@ -30,6 +30,13 @@
       }
     ]
   },
+  "nowPlaying": {
+    "enabled": true,
+    "label": "NOW PLAYING // HEAVY ROTATION",
+    "title": "ロマンス",
+    "artist": "PENICILLIN",
+    "url": "https://music.apple.com/jp/album/%E3%83%AD%E3%83%9E%E3%83%B3%E3%82%B9/1556440138?i=1556440513"
+  },
   "links": {
     "tag": "// 02 — OUTBOUND",
     "heading": "Links",
@@ -92,5 +99,11 @@
     "note": "訪問回数はブラウザのローカルストレージに自動記録されます。",
     "secretCode": "neon",
     "secretMessage": "ACCESS GRANTED: 隠しエリアのロックを解除しました！管理画面からパスワードとこのメッセージを変更できます。"
+  },
+  "logs": {
+    "tag": "// 05 — SYSTEM LOGS",
+    "heading": "Activity & Updates",
+    "note": "",
+    "items": []
   }
 }
