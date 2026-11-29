@@ -1,6 +1,6 @@
 {
   "meta": {
-    "version": "NEON//ARCHIVE v0.05.7",
+    "version": "NEON//ARCHIVE v0.55.9",
     "status": "● SYSTEM ONLINE",
     "kicker": "PERSONAL WEB TERMINAL",
     "title": "NEON//ARCHIVE",
@@ -104,6 +104,12 @@
     "tag": "// 05 — SYSTEM LOGS",
     "heading": "Activity & Updates",
     "note": "",
-    "items": []
+    "items": [
+      {
+        "date": "2026.11.29",
+        "tag": "LOG.v.0.55.9",
+        "text": "・好きなミュージックを表示できるように仕様変更\n・本バージョンより更新ログなども表記\n・細かな描画バグ改善"
+      }
+    ]
   }
 }
