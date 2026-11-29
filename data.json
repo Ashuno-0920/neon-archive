@@ -7,7 +7,7 @@
     "showLinks": true
   },
   "meta": {
-    "version": "NEON//ARCHIVE v.0.57",
+    "version": "NEON//ARCHIVE v.0.59",
     "status": "● SYSTEM ONLINE",
     "kicker": "PERSONAL WEB TERMINAL",
     "title": "NEON//ARCHIVE",
@@ -117,6 +117,12 @@
     "heading": "Activity & Updates",
     "note": "バグ修正・更新記録",
     "items": [
+      {
+        "date": "2026.11.29",
+        "tag": "LOG/v.0.59",
+        "title": "",
+        "text": "・本バージョンより猫専用ページ、それに伴いサイトコードの見直しを行いました。\n・微量のバグ修正"
+      },
       {
         "date": "2026.11.29",
         "tag": "LOG/v.0.57",
