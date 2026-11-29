@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEON//ARCHIVE — Admin Console</title>
+<style>
+:root{--bg:#080b12;--panel:#0d1421;--card:#09101a;--line:#1b3444;--cyan:#53f3ff;--pink:#ff4fd8;--lime:#c5ff66;--muted:#8295a8;--white:#e8f7ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:24px 16px 80px}
+.wrap{max-width:880px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:24px}
+h1{margin:0;font-size:20px;color:var(--cyan);letter-spacing:.08em}
+.sub{font-size:11px;color:var(--muted)}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{font:inherit;font-size:11px;padding:9px 14px;border-radius:5px;border:1px solid var(--cyan);background:#0b1826;color:var(--cyan);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button:hover,.btn:hover{background:#53f3ff18}
+button.primary{background:var(--cyan);color:#050911;font-weight:700}
+button.primary:hover{background:#7cf6ff}
+button.lime{border-color:var(--lime);color:var(--lime)}
+button.lime:hover{background:#c5ff6618}
+button.danger{border-color:#ff4f6d;color:#ff4f6d;padding:6px 10px;font-size:10px}
+button.danger:hover{background:#ff4f6d18}
+section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px;margin-bottom:20px}
+.sec-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:10px}
+h2{margin:0;font-size:14px;color:var(--lime);letter-spacing:.1em}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+label{font-size:10px;color:var(--muted);letter-spacing:.1em}
+input,textarea{width:100%;background:#050911;border:1px solid var(--line);color:var(--white);padding:9px 11px;border-radius:5px;font-family:system-ui,sans-serif;font-size:13px}
+input:focus,textarea:focus{outline:none;border-color:var(--cyan)}
+textarea{min-height:72px;resize:vertical}
+.item-card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:10px}
+.item-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:11px;color:var(--pink)}
+.output-box{background:#04070d;border:1px solid var(--line);border-radius:6px;padding:12px;font-family:ui-monospace,monospace;font-size:11px;color:var(--lime);min-height:140px;white-space:pre}
+.toast{position:fixed;bottom:20px;right:20px;background:#0b1e1a;border:1px solid var(--lime);color:var(--lime);padding:12px 18px;border-radius:6px;font-size:12px;box-shadow:0 4px 20px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:.25s;z-index:50}
+.toast.show{opacity:1}
+@media(max-width:600px){.grid-2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>NEON//ARCHIVE — ADMIN CONSOLE</h1>
+      <div class="sub">フォームを編集して data.json を出力・GitHubに貼り付けて更新</div>
+    </div>
+    <div class="top-actions">
+      <a class="btn" href="./index.html" target="_blank">サイトを開く ↗</a>
+      <button type="button" id="reloadLiveBtn">公開中の data.json を再読込</button>
+      <button type="button" class="primary" id="copyJsonBtn">JSONをコピー</button>
+    </div>
+  </header>
+
+  <section>
+    <div class="sec-head"><h2>00 // META & HEADER</h2></div>
+    <div class="grid-2">
+      <div class="field"><label>SITE TITLE (大見出し)</label><input id="meta_title"></div>
+      <div class="field"><label>VERSION (左上)</label><input id="meta_version"></div>
+      <div class="field"><label>STATUS (右上)</label><input id="meta_status"></div>
+      <div class="field"><label>KICKER (タイトル上小文字)</label><input id="meta_kicker"></div>
+    </div>
+    <div class="field"><label>SUBTITLE (タイトル下)</label><input id="meta_subtitle"></div>
+    <div class="field"><label>FOOTER TEXT</label><input id="meta_footer"></div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>01 // ABOUT</h2>
+      <button type="button" class="lime" id="addAboutBtn">+ 項目を追加</button>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label>HEADING</label><input id="about_heading"></div>
+      <div class="field"><label>SECTION TAG</label><input id="about_tag"></div>
+    </div>
+    <div class="field"><label>DESCRIPTION (自己紹介文)</label><textarea id="about_desc"></textarea></div>
+    <div id="aboutList"></div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>02 // LINKS</h2>
+      <button type="button" class="lime" id="addLinkBtn">+ リンクを追加</button>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label>HEADING</label><input id="links_heading"></div>
+      <div class="field"><label>NOTE (下部メモ)</label><input id="links_note"></div>
+    </div>
+    <div id="linksList"></div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>03 // GALLERY</h2>
+      <button type="button" class="lime" id="addGalleryBtn">+ 画像を追加</button>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label>HEADING</label><input id="gallery_heading"></div>
+      <div class="field"><label>NOTE (下部メモ)</label><input id="gallery_note"></div>
+    </div>
+    <div id="galleryList"></div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>04 // EXTRAS & SECRET</h2></div>
+    <div class="grid-2">
+      <div class="field"><label>SECRET PASSCODE (隠しエリア解除キー)</label><input id="extras_code"></div>
+      <div class="field"><label>NOTE (下部メモ)</label><input id="extras_note"></div>
+    </div>
+    <div class="field"><label>SECRET MESSAGE (解除時に表示されるメッセージ)</label><textarea id="extras_msg"></textarea></div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>EXPORT // data.json</h2>
+      <div class="top-actions">
+        <button type="button" id="downloadJsonBtn">data.json をダウンロード</button>
+        <button type="button" class="primary" id="copyJsonBtn2">JSONをコピー</button>
+      </div>
+    </div>
+    <p class="sub" style="margin-top:0">使い方：下の内容をコピーして、GitHubリポジトリ内の <code>data.json</code> に上書きして Commit してください。</p>
+    <textarea class="output-box" id="jsonOutput" readonly></textarea>
+  </section>
+</div>
+
+<div class="toast" id="toast">コピーしました！</div>
+
+<script>
+(function(){
+  const DRAFT_KEY = 'neon_archive_admin_draft';
+  let state = {
+    meta: { version: 'NEON//ARCHIVE v0.04', status: '● SYSTEM ONLINE', kicker: 'PERSONAL WEB TERMINAL', title: 'NEON//ARCHIVE', subtitle: 'A SMALL CORNER OF THE INTERNET.', footer: '© 2026 NEON//ARCHIVE — BUILT IN THE DARK' },
+    about: { tag: '// 01 — PROFILE', heading: 'About this archive', description: '', items: [] },
+    links: { tag: '// 02 — OUTBOUND', heading: 'Links', note: '', items: [] },
+    gallery: { tag: '// 03 — VISUAL LOG', heading: 'Gallery', note: '', items: [] },
+    extras: { tag: '// 04 — SYSTEM TOYS', heading: 'Extras', note: '', secretCode: 'neon', secretMessage: '' }
+  };
+
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function syncOutput(){
+    const json = JSON.stringify(state, null, 2);
+    document.getElementById('jsonOutput').value = json;
+    try { localStorage.setItem(DRAFT_KEY, json); } catch(e) {}
+  }
+
+  function bindInput(id, getter, setter){
+    const el = document.getElementById(id);
+    el.value = getter() || '';
+    el.oninput = () => { setter(el.value); syncOutput(); };
+  }
+
+  function renderAboutItems(){
+    const wrap = document.getElementById('aboutList');
+    wrap.innerHTML = '';
+    state.about.items.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = 'item-card';
+      card.innerHTML = `
+        <div class="item-top"><span>ITEM #${idx + 1}</span><button type="button" class="danger">削除</button></div>
+        <div class="grid-2">
+          <div class="field"><label>LABEL (例: HANDLE)</label><input class="in-label"></div>
+          <div class="field"><label>VALUE (例: YOUR NAME)</label><input class="in-val"></div>
+        </div>`;
+      const inL = card.querySelector('.in-label');
+      const inV = card.querySelector('.in-val');
+      inL.value = item.label || '';
+      inV.value = item.value || '';
+      inL.oninput = () => { item.label = inL.value; syncOutput(); };
+      inV.oninput = () => { item.value = inV.value; syncOutput(); };
+      card.querySelector('.danger').onclick = () => {
+        state.about.items.splice(idx, 1);
+        renderAboutItems();
+        syncOutput();
+      };
+      wrap.appendChild(card);
+    });
+  }
+
+  function renderLinkItems(){
+    const wrap = document.getElementById('linksList');
+    wrap.innerHTML = '';
+    state.links.items.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = 'item-card';
+      card.innerHTML = `
+        <div class="item-top"><span>LINK #${idx + 1}</span><button type="button" class="danger">削除</button></div>
+        <div class="grid-2">
+          <div class="field"><label>ICON (記号1文字など)</label><input class="in-icon"></div>
+          <div class="field"><label>LABEL (表示名)</label><input class="in-label"></div>
+        </div>
+        <div class="field"><label>URL (例: https://x.com/...)</label><input class="in-url"></div>`;
+      const inI = card.querySelector('.in-icon');
+      const inL = card.querySelector('.in-label');
+      const inU = card.querySelector('.in-url');
+      inI.value = item.icon || '';
+      inL.value = item.label || '';
+      inU.value = item.url || '';
+      inI.oninput = () => { item.icon = inI.value; syncOutput(); };
+      inL.oninput = () => { item.label = inL.value; syncOutput(); };
+      inU.oninput = () => { item.url = inU.value; syncOutput(); };
+      card.querySelector('.danger').onclick = () => {
+        state.links.items.splice(idx, 1);
+        renderLinkItems();
+        syncOutput();
+      };
+      wrap.appendChild(card);
+    });
+  }
+
+  function renderGalleryItems(){
+    const wrap = document.getElementById('galleryList');
+    wrap.innerHTML = '';
+    state.gallery.items.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = 'item-card';
+      card.innerHTML = `
+        <div class="item-top"><span>IMAGE #${idx + 1}</span><button type="button" class="danger">削除</button></div>
+        <div class="grid-2">
+          <div class="field"><label>CODE (右上タグ例: IMG_001)</label><input class="in-code"></div>
+          <div class="field"><label>TITLE (タイトル)</label><input class="in-title"></div>
+        </div>
+        <div class="field"><label>IMAGE PATH / URL (空欄ならサンプル背景 / 例: images/01.jpg)</label><input class="in-img"></div>
+        <div class="field"><label>CAPTION (モーダル拡大時の説明文)</label><input class="in-cap"></div>`;
+      const inC = card.querySelector('.in-code');
+      const inT = card.querySelector('.in-title');
+      const inI = card.querySelector('.in-img');
+      const inP = card.querySelector('.in-cap');
+      inC.value = item.code || '';
+      inT.value = item.title || '';
+      inI.value = item.image || '';
+      inP.value = item.caption || '';
+      inC.oninput = () => { item.code = inC.value; syncOutput(); };
+      inT.oninput = () => { item.title = inT.value; syncOutput(); };
+      inI.oninput = () => { item.image = inI.value; syncOutput(); };
+      inP.oninput = () => { item.caption = inP.value; syncOutput(); };
+      card.querySelector('.danger').onclick = () => {
+        state.gallery.items.splice(idx, 1);
+        renderGalleryItems();
+        syncOutput();
+      };
+      wrap.appendChild(card);
+    });
+  }
+
+  function renderAll(){
+    bindInput('meta_title', () => state.meta.title, v => state.meta.title = v);
+    bindInput('meta_version', () => state.meta.version, v => state.meta.version = v);
+    bindInput('meta_status', () => state.meta.status, v => state.meta.status = v);
+    bindInput('meta_kicker', () => state.meta.kicker, v => state.meta.kicker = v);
+    bindInput('meta_subtitle', () => state.meta.subtitle, v => state.meta.subtitle = v);
+    bindInput('meta_footer', () => state.meta.footer, v => state.meta.footer = v);
+
+    bindInput('about_heading', () => state.about.heading, v => state.about.heading = v);
+    bindInput('about_tag', () => state.about.tag, v => state.about.tag = v);
+    bindInput('about_desc', () => state.about.description, v => state.about.description = v);
+
+    bindInput('links_heading', () => state.links.heading, v => state.links.heading = v);
+    bindInput('links_note', () => state.links.note, v => state.links.note = v);
+
+    bindInput('gallery_heading', () => state.gallery.heading, v => state.gallery.heading = v);
+    bindInput('gallery_note', () => state.gallery.note, v => state.gallery.note = v);
+
+    bindInput('extras_code', () => state.extras.secretCode, v => state.extras.secretCode = v);
+    bindInput('extras_note', () => state.extras.note, v => state.extras.note = v);
+    bindInput('extras_msg', () => state.extras.secretMessage, v => state.extras.secretMessage = v);
+
+    renderAboutItems();
+    renderLinkItems();
+    renderGalleryItems();
+    syncOutput();
+  }
+
+  document.getElementById('addAboutBtn').onclick = () => {
+    state.about.items.push({ label: 'NEW ITEM', value: '' });
+    renderAboutItems(); syncOutput();
+  };
+  document.getElementById('addLinkBtn').onclick = () => {
+    state.links.items.push({ icon: '◈', label: 'NEW LINK', url: 'https://' });
+    renderLinkItems(); syncOutput();
+  };
+  document.getElementById('addGalleryBtn').onclick = () => {
+    const num = String(state.gallery.items.length + 1).padStart(3, '0');
+    state.gallery.items.push({ code: 'IMG_' + num, title: 'UNTITLED', image: '', caption: '' });
+    renderGalleryItems(); syncOutput();
+  };
+
+  function copyJson(){
+    const text = document.getElementById('jsonOutput').value;
+    navigator.clipboard.writeText(text).then(() => showToast('data.json をクリップボードにコピーしました！'));
+  }
+  document.getElementById('copyJsonBtn').onclick = copyJson;
+  document.getElementById('copyJsonBtn2').onclick = copyJson;
+
+  document.getElementById('downloadJsonBtn').onclick = () => {
+    const blob = new Blob([document.getElementById('jsonOutput').value], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'data.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  function loadFromLive(notify){
+    fetch('./data.json?t=' + Date.now())
+      .then(r => { if(!r.ok) throw new Error(); return r.json(); })
+      .then(data => {
+        state = Object.assign(state, data);
+        renderAll();
+        if (notify) showToast('公開中の data.json を読み込みました');
+      })
+      .catch(() => {
+        renderAll();
+        if (notify) showToast('data.json が見つからないため初期値を使用します');
+      });
+  }
+
+  document.getElementById('reloadLiveBtn').onclick = () => loadFromLive(true);
+
+  // Initial load: prefer saved draft if exists, otherwise fetch live data.json
+  try {
+    const saved = localStorage.getItem(DRAFT_KEY);
+    if (saved) {
+      state = Object.assign(state, JSON.parse(saved));
+      renderAll();
+    } else {
+      loadFromLive(false);
+    }
+  } catch(e) {
+    loadFromLive(false);
+  }
+})();
+</script>
+</body>
+</html>
