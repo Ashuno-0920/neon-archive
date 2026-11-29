@@ -26,6 +26,7 @@ button.danger{border-color:#ff4f6d;color:#ff4f6d;padding:6px 10px;font-size:10px
 button.danger:hover{background:#ff4f6d18}
 section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px;margin-bottom:20px}
 section.deploy-panel{border-color:#265468;background:linear-gradient(145deg,#0e1b2b,#0a111c)}
+section.maint-panel{border-color:#44233f;background:linear-gradient(145deg,#160d1c,#0a0f19)}
 .sec-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:10px;gap:8px;flex-wrap:wrap}
 h2{margin:0;font-size:14px;color:var(--lime);letter-spacing:.1em}
 .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
@@ -129,6 +130,44 @@ textarea{min-height:72px;resize:vertical}
       <a class="btn" id="actionsLink" href="https://github.com" target="_blank">Actions 進行状況を確認 ↗</a>
     </div>
     <div class="deploy-status" id="deployStatus">※ 認証情報は自動記憶されます。編集が終わったら「GitHubに保存してデプロイ実行」を押すとサイトに反映されます。</div>
+  </section>
+
+  <!-- Maintenance Mode Control -->
+  <section class="maint-panel">
+    <div class="sec-head">
+      <h2 style="color:var(--pink)">MAINTENANCE // 公開状態コントロール</h2>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>SITE STATUS MODE (公開モード選択)</label>
+        <select id="maint_mode">
+          <option value="off">通常公開 (OFF)</option>
+          <option value="banner">バナー通知型 (閲覧可能 + 上部に警告バー表示)</option>
+          <option value="lock">完全ロック型 (通常画面を隠してメンテナンス画面のみ表示)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>ESTIMATED RESUME (再開予定時刻・任意)</label>
+        <input id="maint_eta" placeholder="例: 本日 21:00 頃 / 未定">
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>LOCK SCREEN TITLE (完全ロック時の見出し)</label>
+        <input id="maint_title" placeholder="UNDER MAINTENANCE">
+      </div>
+      <div class="field">
+        <label>SHOW LINKS IN LOCK MODE (ロック画面にリンクを表示)</label>
+        <select id="maint_show_links">
+          <option value="true">表示する (SNS等への誘導を残す)</option>
+          <option value="false">非表示にする</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>MAINTENANCE MESSAGE (バナーおよびロック画面に表示される案内文)</label>
+      <textarea id="maint_msg" placeholder="例: 現在デザインおよびギャラリーデータの調整中です。"></textarea>
+    </div>
   </section>
 
   <section>
@@ -313,8 +352,8 @@ textarea{min-height:72px;resize:vertical}
             displayName: 'NEON//ARCHIVE Admin'
           },
           pubKeyCredParams: [
-            { type: 'public-key', alg: -7 },   // ES256 (Apple / iOS standard)
-            { type: 'public-key', alg: -257 }  // RS256
+            { type: 'public-key', alg: -7 },
+            { type: 'public-key', alg: -257 }
           ],
           authenticatorSelection: {
             authenticatorAttachment: 'platform',
@@ -418,6 +457,13 @@ textarea{min-height:72px;resize:vertical}
 
   // --- Main Admin Logic ---
   let state = {
+    maintenance: {
+      mode: 'off',
+      title: 'UNDER MAINTENANCE',
+      message: '現在システムメンテナンスのため、一部機能を調整しています。',
+      eta: '',
+      showLinks: true
+    },
     meta: { version: 'NEON//ARCHIVE v0.05', status: '● SYSTEM ONLINE', kicker: 'PERSONAL WEB TERMINAL', title: 'NEON//ARCHIVE', subtitle: 'A SMALL CORNER OF THE INTERNET.', footer: '© 2026 NEON//ARCHIVE — BUILT IN THE DARK' },
     about: { tag: '// 01 — PROFILE', heading: 'About this archive', description: '', items: [] },
     nowPlaying: { enabled: true, label: 'NOW PLAYING // HEAVY ROTATION', title: '', artist: '', url: '' },
@@ -429,6 +475,7 @@ textarea{min-height:72px;resize:vertical}
 
   function ensureDefaults(loaded){
     const merged = Object.assign({}, state, loaded || {});
+    merged.maintenance = Object.assign({}, state.maintenance, (loaded && loaded.maintenance) || {});
     merged.meta = Object.assign({}, state.meta, (loaded && loaded.meta) || {});
     merged.about = Object.assign({}, state.about, (loaded && loaded.about) || {});
     merged.nowPlaying = Object.assign({}, state.nowPlaying, (loaded && loaded.nowPlaying) || {});
@@ -884,6 +931,18 @@ textarea{min-height:72px;resize:vertical}
   }
 
   function renderAll(){
+    const maintMode = document.getElementById('maint_mode');
+    maintMode.value = state.maintenance.mode || 'off';
+    maintMode.onchange = () => { state.maintenance.mode = maintMode.value; syncOutput(); };
+
+    const maintShowLinks = document.getElementById('maint_show_links');
+    maintShowLinks.value = state.maintenance.showLinks === false ? 'false' : 'true';
+    maintShowLinks.onchange = () => { state.maintenance.showLinks = maintShowLinks.value === 'true'; syncOutput(); };
+
+    bindInput('maint_eta', () => state.maintenance.eta, v => state.maintenance.eta = v);
+    bindInput('maint_title', () => state.maintenance.title, v => state.maintenance.title = v);
+    bindInput('maint_msg', () => state.maintenance.message, v => state.maintenance.message = v);
+
     bindInput('meta_title', () => state.meta.title, v => state.meta.title = v);
     bindInput('meta_version', () => state.meta.version, v => state.meta.version = v);
     bindInput('meta_status', () => state.meta.status, v => state.meta.status = v);
