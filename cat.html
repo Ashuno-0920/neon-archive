@@ -7,7 +7,7 @@
 <title>CAT ROOM // NEON//ARCHIVE</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23080b12'/%3E%3Crect x='4' y='4' width='56' height='56' rx='10' fill='none' stroke='%2353f3ff' stroke-width='3'/%3E%3Ctext x='32' y='41' font-family='monospace' font-size='26' font-weight='bold' fill='%23c5ff66' text-anchor='middle'%3E//%3C/text%3E%3C/svg%3E">
 <style>
-:root{--bg:#080b12;--glow:#142b3b;--panel:#0d1320;--line:#1b3444;--cyan:#53f3ff;--pink:#ff4fd8;--lime:#c5ff66;--muted:#8295a8;--white:#e8f7ff}
+:root{--bg:#080b12;--glow:#142b3b;--panel:#0d1320;--line:#1b3444;--cyan:#53f3ff;--pink:#ff4fd8;--lime:#c5ff66;--gold:#ffd166;--muted:#8295a8;--white:#e8f7ff}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at 50% -15%,var(--glow) 0%,var(--bg) 55%);color:var(--white);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;min-height:100vh;transition:background 1.2s ease}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:10;background:repeating-linear-gradient(to bottom,transparent 0 3px,rgba(0,0,0,.16) 4px);opacity:.28}
@@ -62,8 +62,17 @@ h1{margin:6px 0 4px;font-size:clamp(22px,5vw,30px);color:var(--cyan);letter-spac
 .care-panel{padding:16px;border:1px solid #244a5e;background:#08121d;border-radius:8px;margin-top:16px}
 .nick-row{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
 .nick-row label{font-size:10px;color:var(--muted);letter-spacing:.1em}
-.nick-input{flex:1;min-width:180px;background:#050a10;border:1px solid var(--line);color:var(--white);padding:9px 12px;border-radius:5px;font-family:system-ui,sans-serif;font-size:13px}
+.nick-input{flex:1;min-width:160px;background:#050a10;border:1px solid var(--line);color:var(--white);padding:9px 12px;border-radius:5px;font-family:system-ui,sans-serif;font-size:13px}
 .nick-input:focus{outline:none;border-color:var(--cyan)}
+.admin-toggle-btn{background:#0b1522;border:1px solid var(--line);color:var(--muted);font:inherit;font-size:10px;padding:9px 10px;border-radius:5px;cursor:pointer;transition:.2s}
+.admin-toggle-btn:hover{border-color:var(--gold);color:var(--gold)}
+.admin-toggle-btn.verified{border-color:var(--gold);background:#241c09;color:var(--gold);font-weight:700;box-shadow:0 0 10px #ffd16622}
+
+.admin-auth-box{display:none;margin-bottom:12px;padding:10px 12px;border:1px dashed var(--gold);background:#120f08;border-radius:6px;gap:8px;align-items:center;flex-wrap:wrap}
+.admin-auth-box.open{display:flex}
+.admin-auth-box input{flex:1;min-width:140px;background:#050a10;border:1px solid #4a3a16;color:var(--gold);padding:7px 10px;border-radius:4px;font:inherit;font-size:12px}
+.admin-auth-box button{background:#241c09;border:1px solid var(--gold);color:var(--gold);padding:7px 12px;border-radius:4px;font:inherit;font-size:11px;cursor:pointer}
+
 .action-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .act-btn{padding:13px 10px;border:1px solid var(--cyan);background:#0b1826;color:var(--white);border-radius:6px;font:inherit;font-size:12px;cursor:pointer;transition:.2s;display:flex;flex-direction:column;align-items:center;gap:4px}
 .act-btn:hover:not(:disabled){background:#53f3ff1a;border-color:var(--lime);transform:translateY(-1px)}
@@ -78,7 +87,12 @@ h1{margin:6px 0 4px;font-size:clamp(22px,5vw,30px);color:var(--cyan);letter-spac
 .refresh-mini{background:transparent;border:1px solid var(--line);color:var(--muted);font:inherit;font-size:10px;padding:5px 10px;border-radius:4px;cursor:pointer}
 .refresh-mini:hover{border-color:var(--cyan);color:var(--cyan)}
 .care-list{display:grid;gap:8px}
-.care-item{padding:10px 13px;border:1px solid var(--line);border-left:2px solid var(--pink);background:#070f18;border-radius:5px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px}
+.care-item{padding:10px 13px;border:1px solid var(--line);border-left:3px solid var(--pink);background:#070f18;border-radius:5px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px}
+/* Admin Special Styling */
+.care-item.is-admin{border-color:#4d3c14;border-left:3px solid var(--gold);background:linear-gradient(90deg,#1a1408,#090f18);box-shadow:0 0 14px #ffd16614}
+.admin-badge{display:inline-block;background:var(--gold);color:#080b12;font-family:ui-monospace,monospace;font-size:9px;font-weight:800;padding:2px 6px;border-radius:3px;margin-right:6px;letter-spacing:.08em;vertical-align:middle}
+.care-item.is-admin .care-actor b{color:var(--gold)}
+
 .care-actor{font-family:system-ui,sans-serif;color:#dce8f2}
 .care-actor b{color:var(--cyan)}
 .care-region{color:var(--muted);font-size:10px;margin-left:4px}
@@ -163,8 +177,13 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
 
     <div class="care-panel">
       <div class="nick-row">
-        <label for="nickInput">NICKNAME (任意):</label>
-        <input type="text" id="nickInput" class="nick-input" maxlength="16" placeholder="空欄なら「名無しの訪問者」になります">
+        <label for="nickInput">NICKNAME:</label>
+        <input type="text" id="nickInput" class="nick-input" maxlength="16" placeholder="空欄なら「名無しの訪問者」">
+        <button type="button" class="admin-toggle-btn" id="adminToggleBtn" title="管理人認証">🔑 ADMIN</button>
+      </div>
+      <div class="admin-auth-box" id="adminAuthBox">
+        <input type="password" id="adminPassInput" placeholder="管理人パスコードを入力...">
+        <button type="button" id="adminVerifyBtn">認証</button>
       </div>
       <div class="action-grid">
         <button type="button" class="act-btn" id="btnFeed">
@@ -199,7 +218,11 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
 
 <script>
 (function(){
+  // ★管理人用の合言葉（好きな文字列に変更してください）
+  const ADMIN_SECRET = 'neon2026';
+
   const NICK_KEY = 'neon_cat_nickname';
+  const ADMIN_AUTH_KEY = 'neon_cat_is_admin_v1';
   const COOLDOWN_KEY = 'neon_cat_last_action_ts';
   const CACHE_STATE_KEY = 'neon_cat_jsonbin_cache_v1';
 
@@ -207,6 +230,9 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
   const BIN_ID = '6b0c28f575de94618d343a9e';
   const API_KEY = '$2a$10$kz0D58CnaDOOkmw.LKanz.Nh0XRqS/lS1SbWICSo8PprBuc2n7DyW';
   const BIN_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
+
+  let isAdmin = false;
+  try { isAdmin = localStorage.getItem(ADMIN_AUTH_KEY) === '1'; } catch(e) {}
 
   let envInfo = { city: '', weather: 'clear', temp: null, label: 'AMBIENT' };
   let fullRecord = {
@@ -230,6 +256,53 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
   } catch(e) {}
 
   const nickInput = document.getElementById('nickInput');
+  const adminToggleBtn = document.getElementById('adminToggleBtn');
+  const adminAuthBox = document.getElementById('adminAuthBox');
+  const adminPassInput = document.getElementById('adminPassInput');
+  const adminVerifyBtn = document.getElementById('adminVerifyBtn');
+
+  function updateAdminUI(){
+    if (isAdmin) {
+      adminToggleBtn.classList.add('verified');
+      adminToggleBtn.textContent = '★ ADMIN認証済';
+      adminAuthBox.classList.remove('open');
+      if (!nickInput.value.trim()) nickInput.value = '管理人';
+    } else {
+      adminToggleBtn.classList.remove('verified');
+      adminToggleBtn.textContent = '🔑 ADMIN';
+    }
+  }
+  updateAdminUI();
+
+  adminToggleBtn.addEventListener('click', () => {
+    if (isAdmin) {
+      if (confirm('管理人モードを解除しますか？')) {
+        isAdmin = false;
+        try { localStorage.removeItem(ADMIN_AUTH_KEY); } catch(e) {}
+        updateAdminUI();
+      }
+    } else {
+      adminAuthBox.classList.toggle('open');
+      if (adminAuthBox.classList.contains('open')) adminPassInput.focus();
+    }
+  });
+
+  function verifyAdmin(){
+    if (adminPassInput.value.trim() === ADMIN_SECRET) {
+      isAdmin = true;
+      try { localStorage.setItem(ADMIN_AUTH_KEY, '1'); } catch(e) {}
+      adminPassInput.value = '';
+      updateAdminUI();
+      const statusEl = document.getElementById('careStatus');
+      statusEl.style.color = 'var(--gold)';
+      statusEl.textContent = '★ 管理人モードが有効になりました（投稿に特別バッジが付きます）';
+    } else {
+      alert('パスコードが違います');
+    }
+  }
+  adminVerifyBtn.addEventListener('click', verifyAdmin);
+  adminPassInput.addEventListener('keydown', e => { if (e.key === 'Enter') verifyAdmin(); });
+
   try {
     const savedNick = localStorage.getItem(NICK_KEY);
     if (savedNick) nickInput.value = savedNick;
@@ -390,12 +463,19 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
     }
     petState.logs.forEach(item => {
       const row = document.createElement('div');
-      row.className = 'care-item';
+      row.className = 'care-item' + (item.admin ? ' is-admin' : '');
       const left = document.createElement('div');
       left.className = 'care-actor';
 
+      if (item.admin) {
+        const badge = document.createElement('span');
+        badge.className = 'admin-badge';
+        badge.textContent = '★ ADMIN';
+        left.appendChild(badge);
+      }
+
       const b = document.createElement('b');
-      b.textContent = item.nick || '名無しの訪問者';
+      b.textContent = item.nick || (item.admin ? '管理人' : '名無しの訪問者');
       left.appendChild(b);
 
       if (item.city) {
@@ -489,13 +569,16 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
   async function performCare(type){
     const statusEl = document.getElementById('careStatus');
     const now = Date.now();
-    let lastTs = 0;
-    try { lastTs = parseInt(localStorage.getItem(COOLDOWN_KEY) || '0', 10) || 0; } catch(e) {}
-    const waitSec = Math.ceil((15000 - (now - lastTs)) / 1000);
-    if (waitSec > 0) {
-      statusEl.style.color = 'var(--pink)';
-      statusEl.textContent = `連続お世話制限中: あと ${waitSec} 秒待ってからどうぞ！`;
-      return;
+    // Admin has no cooldown limit
+    if (!isAdmin) {
+      let lastTs = 0;
+      try { lastTs = parseInt(localStorage.getItem(COOLDOWN_KEY) || '0', 10) || 0; } catch(e) {}
+      const waitSec = Math.ceil((15000 - (now - lastTs)) / 1000);
+      if (waitSec > 0) {
+        statusEl.style.color = 'var(--pink)';
+        statusEl.textContent = `連続お世話制限中: あと ${waitSec} 秒待ってからどうぞ！`;
+        return;
+      }
     }
 
     const btns = [document.getElementById('btnFeed'), document.getElementById('btnPet'), document.getElementById('btnPlay')];
@@ -503,7 +586,6 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
     statusEl.style.color = 'var(--cyan)';
     statusEl.textContent = 'JSONbin クラウドに記録を送信中...';
 
-    // Pull latest state first so visitor count & other users' care logs are preserved
     try {
       const latestRes = await fetch(`${BIN_URL}/latest`, {
         headers: {
@@ -521,15 +603,18 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       }
     } catch(e) {}
 
-    const nick = nickInput.value.trim().slice(0, 16) || '名無しの訪問者';
+    const rawNick = nickInput.value.trim().slice(0, 16);
+    const nick = rawNick || (isAdmin ? '管理人' : '名無しの訪問者');
     let actionLabel = '', emoji = '💖', reply = '';
 
     if (type === 'feed') {
       petState.hunger = Math.min(100, petState.hunger + 25);
       petState.mood = Math.min(100, petState.mood + 5);
-      actionLabel = '🐟 ネオンフィッシュをあげた！';
-      emoji = '🐟';
-      reply = `${nick}、美味しいお魚ありがとうニャ！エネルギー充電完了だニャ！`;
+      actionLabel = isAdmin ? '👑 特製ネオンサーモンをあげた！' : '🐟 ネオンフィッシュをあげた！';
+      emoji = isAdmin ? '👑' : '🐟';
+      reply = isAdmin
+        ? `わっ、管理人からの特別なごちそうだニャ！最高に美味しいニャ〜！`
+        : `${nick}、美味しいお魚ありがとうニャ！エネルギー充電完了だニャ！`;
     } else if (type === 'pet') {
       petState.mood = Math.min(100, petState.mood + 20);
       actionLabel = '✋ 優しくなでた！';
@@ -547,6 +632,7 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
     petState.updatedAt = Date.now();
     petState.logs = [{
       nick: nick,
+      admin: isAdmin,
       city: envInfo.city || '',
       action: actionLabel,
       time: formatJstTime()
@@ -569,7 +655,7 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
       });
       if (!saveRes.ok) throw new Error('HTTP ' + saveRes.status);
       try { localStorage.setItem(COOLDOWN_KEY, String(Date.now())); } catch(e) {}
-      statusEl.style.color = 'var(--lime)';
+      statusEl.style.color = isAdmin ? 'var(--gold)' : 'var(--lime)';
       statusEl.textContent = `✔ クラウド同期完了！（${nick}のお世話が全員の画面に反映されました）`;
     } catch(e) {
       statusEl.style.color = 'var(--pink)';
