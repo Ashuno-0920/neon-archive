@@ -10,7 +10,7 @@
     "version": "NEON//ARCHIVE v.0.62",
     "status": "● SYSTEM ONLINE.Beta",
     "kicker": "PERSONAL WEB TERMINAL",
-    "title": "NEON//ARCHIVE/Ashuno",
+    "title": "NEON//ARCHIVE/",
     "subtitle": "A SMALL CORNER OF THE INTERNET.",
     "footer": "© 2026 NEON//ARCHIVE — BUILT IN THE DARK/ForAshuno"
   },
@@ -108,7 +108,7 @@
   "extras": {
     "tag": "// 04 — SYSTEM TOYS",
     "heading": "Extras",
-    "note": "訪問回数はブラウザのローカルストレージに自動記録されます。",
+    "note": "訪問回数はクラウドまたはブラウザのローカルストレージに自動記録されます。",
     "secretCode": "neon",
     "secretMessage": "未実装です。"
   },
@@ -119,7 +119,7 @@
     "items": [
       {
         "date": "2026.11.30",
-        "tag": "IMPORTANT",
+        "tag": "",
         "title": "LOG/v0.62",
         "text": "・本バージョンより管理者に特別な表記(admin)などをつけれるように改善。\n・お知らせをページ上部に表記できるようにしました。"
       },
