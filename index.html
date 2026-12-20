@@ -120,6 +120,18 @@ p{font-family:system-ui,sans-serif;color:#b8c8d5;line-height:1.8;font-size:14px}
 .np-artist{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .np-arrow{color:var(--cyan);font-size:12px;flex-shrink:0}
 
+/* YouTube Embed Player */
+.yt-player{margin-top:12px;border:1px solid #244a5e;background:#07111be6;border-radius:6px;overflow:hidden}
+.yt-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:10px;color:var(--lime);letter-spacing:.12em}
+.yt-toggle{background:transparent;border:1px solid var(--cyan);color:var(--cyan);font:inherit;font-size:10px;padding:3px 8px;border-radius:4px;cursor:pointer;transition:.2s}
+.yt-toggle:hover{background:#53f3ff22}
+.yt-frame-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#000}
+.yt-frame-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.yt-player.collapsed .yt-frame-wrap{display:none}
+.yt-tracks{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-top:1px solid var(--line)}
+.yt-track-btn{background:#0b1926;border:1px solid var(--line);color:var(--muted);font:inherit;font-size:10px;padding:5px 9px;border-radius:4px;cursor:pointer;transition:.2s}
+.yt-track-btn:hover,.yt-track-btn.active{border-color:var(--cyan);color:var(--cyan)}
+
 .link-list{display:grid;gap:10px}
 .link-item{display:flex;justify-content:space-between;align-items:center;padding:13px 14px;border:1px solid var(--line);border-radius:5px;background:#08111b;text-decoration:none;color:var(--white);font-size:12px;transition:.2s}
 .link-item:hover{border-color:var(--pink);color:var(--pink)}
@@ -218,7 +230,7 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
 </div>
 
 <div class="wrap">
-  <div class="topline"><span id="metaVersion">NEON//ARCHIVE v0.11</span><span class="status" id="metaStatus">● SYSTEM ONLINE</span></div>
+  <div class="topline"><span id="metaVersion">NEON//ARCHIVE v0.12</span><span class="status" id="metaStatus">● SYSTEM ONLINE</span></div>
   <header class="hero">
     <div class="kicker" id="metaKicker">PERSONAL WEB TERMINAL</div>
     <h1 id="metaTitle">NEON//ARCHIVE</h1>
@@ -289,6 +301,16 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
           </div>
           <span class="np-arrow" id="npArrow">↗</span>
         </a>
+        <div class="yt-player" id="ytPlayer">
+          <div class="yt-head">
+            <span>♫ SOUND TERMINAL // YOUTUBE</span>
+            <button type="button" class="yt-toggle" id="ytToggleBtn">HIDE ▲</button>
+          </div>
+          <div class="yt-frame-wrap">
+            <iframe id="ytFrame" title="YouTube music player" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+          </div>
+          <div class="yt-tracks" id="ytTracks"></div>
+        </div>
       </section>
 
       <section class="panel" id="links">
@@ -643,6 +665,46 @@ footer{text-align:center;color:#586c7d;font-size:10px;letter-spacing:.12em;paddi
     } catch(e) {
       displayVisitorNumber(Math.max(cached, localCount));
     }
+  })();
+
+  // --- YouTube Embed Player ---
+  (function initYtPlayer(){
+    // 流したいYouTube動画のID（URLの v= の後ろ11桁）と表示名をここに入れる
+    const YT_LIST = [
+      { label: 'TRACK 01 // LO-FI', id: 'jfKfPfyJRdk' },
+      { label: 'TRACK 02 // CHILL', id: '5yx6BWlEVcY' }
+    ];
+
+    const player = document.getElementById('ytPlayer');
+    const frame = document.getElementById('ytFrame');
+    const tracksEl = document.getElementById('ytTracks');
+    const toggleBtn = document.getElementById('ytToggleBtn');
+    if (!player || !frame || !tracksEl) return;
+
+    function loadYt(idx){
+      const item = YT_LIST[idx];
+      if (!item) return;
+      frame.src = `https://www.youtube.com/embed/${encodeURIComponent(item.id)}?rel=0&modestbranding=1`;
+      tracksEl.querySelectorAll('.yt-track-btn').forEach((b, i) => {
+        b.classList.toggle('active', i === idx);
+      });
+    }
+
+    YT_LIST.forEach((item, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'yt-track-btn' + (idx === 0 ? ' active' : '');
+      btn.textContent = item.label;
+      btn.addEventListener('click', () => loadYt(idx));
+      tracksEl.appendChild(btn);
+    });
+
+    toggleBtn.addEventListener('click', () => {
+      const collapsed = player.classList.toggle('collapsed');
+      toggleBtn.textContent = collapsed ? 'SHOW ▼' : 'HIDE ▲';
+    });
+
+    loadYt(0);
   })();
 
   (function initDailyDiagnostic(){
