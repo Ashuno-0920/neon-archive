@@ -7,7 +7,7 @@
     "showLinks": true
   },
   "meta": {
-    "version": "NEON//ARCHIVE v.0.62",
+    "version": "NEON//ARCHIVE v.0.63",
     "status": "● SYSTEM ONLINE.Beta",
     "kicker": "PERSONAL WEB TERMINAL",
     "title": "NEON//ARCHIVE/",
@@ -117,6 +117,12 @@
     "heading": "Activity & Updates",
     "note": "バグ修正・更新記録",
     "items": [
+      {
+        "date": "2026.12.21",
+        "tag": "",
+        "title": "LOG/v0.63",
+        "text": "・本バージョンよりトップページ下部に指定した音楽(動画)をYouTubeより流せる機能を追加しました。\n・久しぶりのサーバーメンテナンスにより微量のバグ更新、脆弱性の対策などを行いました。"
+      },
       {
         "date": "2026.11.30",
         "tag": "",
